@@ -6,7 +6,7 @@ from opeAlyaRVE import loadAlyaGeoDat
 from opeAlyaRVE import getRVEdimensionsAndCentering
 from opeAlyaRVE import getRVEnodesBoundaries
 from opeAlyaRVE import getRVEelementBoundaries
-from opeAlyaRVE import getRVEnodesBoundaries
+from opeAlyaRVE import getRVEboundaries
 
 from WriteAlyaBou import writeAlyaBou
 from WriteAlyaFix import writeAlyaFix
@@ -40,11 +40,11 @@ if __name__ == '__main__':
     x0, y0, z0, xl, yl, zl = getRVEnodesBoundaries(tol, n, x, y, z, lx, ly, lz)
 
     # Get element list from each boundary (RVE face)
-    e1list, e2list, e3list, e4list, e5list, e6list = getRVEelementBoundaries(ne, x0, x1, y0, y1, z0, z1)
+    e1list, e2list, e3list, e4list, e5list, e6list = getRVEelementBoundaries(ne, x0, xl, y0, yl, z0, zl)
     blist = [[e1list,x0], [e2list,xl], [e3list,y0], [e4list,yl], [e5list,z0], [e6list,zl]]
 
     # Built RVE element boundaries for each boundary
-    b_list, nboun = getRVEboundaries(ne,blist)
+    b_list, nboun = getRVEboundaries(ne, blist)
 
     # Write new files
     path = './'

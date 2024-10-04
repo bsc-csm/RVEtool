@@ -1,6 +1,6 @@
 import math
 
-def writeAlyaKer(file, params_gen, params_mesher, params_solver):
+def writeAlyaKer(file, lx, ly, params_mesher, params_solver):
     """ Alya caseName.ker.dat file
     """
     # Get inputs
@@ -8,8 +8,9 @@ def writeAlyaKer(file, params_gen, params_mesher, params_solver):
     debug = params_solver['debug']
     tf    = params_solver['tf']
     eps   = params_solver['eps']
-    u     = params_gen['R_fibre']*params_gen['delta_width']*eps
-    uc    = params_mesher['c']*eps
+    ux    = lx*eps
+    uy    = ly*eps 
+    uz    = params_mesher['c']*eps
     
     stream = open(file, 'w')
     
@@ -24,6 +25,7 @@ def writeAlyaKer(file, params_gen, params_mesher, params_solver):
     stream.write('      ELEMENT_NORMAL_MULTIPLICATION: OFF\n')
     stream.write('      PARALLELIZATION:               GLOBAL\n')
     stream.write('    END_MULTIPLICATION\n')
+    stream.write('    SAVE_ELEMENT_DATA_BASE: ON\n')
     stream.write('  END_MESH\n')
     stream.write('  DISCRETE_FUNCTIONS\n')
     if dim == '2D':
@@ -33,7 +35,7 @@ def writeAlyaKer(file, params_gen, params_mesher, params_solver):
         stream.write('      SHAPE_DEFINITION\n')
         stream.write('        2\n')
         stream.write('        0.0  0.0 0.0\n')
-        stream.write(f'        {tf:1.2f}  {u:1.5e} 0.0\n') # Transverse tension 11
+        stream.write(f'        {tf:1.2f}  {ux:1.5e} 0.0\n') # Transverse tension 11
         stream.write('      END_SHAPE_DEFINITION\n')
         stream.write('    END_FUNCTIONS\n')
         stream.write('    FUNCTIONS=  F_UYY, DIMENSIONS= 2\n')
@@ -41,7 +43,7 @@ def writeAlyaKer(file, params_gen, params_mesher, params_solver):
         stream.write('      SHAPE_DEFINITION\n')
         stream.write('        2\n')
         stream.write('        0.0  0.0 0.0\n')
-        stream.write(f'        {tf:1.2f}  0.0 {u:1.5e}\n') # Transverse tension 22
+        stream.write(f'        {tf:1.2f}  0.0 {uy:1.5e}\n') # Transverse tension 22
         stream.write('      END_SHAPE_DEFINITION\n')
         stream.write('    END_FUNCTIONS\n')
         stream.write('    FUNCTIONS=  F_UXY, DIMENSIONS= 2\n')
@@ -49,7 +51,7 @@ def writeAlyaKer(file, params_gen, params_mesher, params_solver):
         stream.write('      SHAPE_DEFINITION\n')
         stream.write('        2\n')
         stream.write('        0.0  0.0 0.0\n')
-        stream.write(f'        {tf:1.2f}  {math.sin(math.pi/4.)*u:1.5e} {math.sin(math.pi/4.)*u:1.5e}\n') # Shear
+        stream.write(f'        {tf:1.2f}  {math.sin(math.pi/4.)*ux:1.5e} {math.sin(math.pi/4.)*ux:1.5e}\n') # Shear
         stream.write('      END_SHAPE_DEFINITION\n')
         stream.write('    END_FUNCTIONS\n')
     else:
@@ -59,7 +61,7 @@ def writeAlyaKer(file, params_gen, params_mesher, params_solver):
         stream.write('      SHAPE_DEFINITION\n')
         stream.write('        2\n')
         stream.write('        0.0  0.0 0.0 0.0\n')
-        stream.write(f'        {tf:1.2f}  {u:1.5e} 0.0 0.0\n') # 
+        stream.write(f'        {tf:1.2f}  {ux:1.5e} 0.0 0.0\n') # 
         stream.write('      END_SHAPE_DEFINITION\n')
         stream.write('    END_FUNCTIONS\n')
         stream.write('    FUNCTIONS=  F_UYY, DIMENSIONS= 3\n')
@@ -67,7 +69,7 @@ def writeAlyaKer(file, params_gen, params_mesher, params_solver):
         stream.write('      SHAPE_DEFINITION\n')
         stream.write('        2\n')
         stream.write('        0.0  0.0 0.0 0.0\n')
-        stream.write(f'        {tf:1.2f}  0.0 {u:1.5e} 0.0\n') # Transverse tension 2
+        stream.write(f'        {tf:1.2f}  0.0 {uy:1.5e} 0.0\n') # Transverse tension 2
         stream.write('      END_SHAPE_DEFINITION\n')
         stream.write('    END_FUNCTIONS\n')
         stream.write('    FUNCTIONS=  F_UZZ, DIMENSIONS= 3\n')
@@ -75,7 +77,7 @@ def writeAlyaKer(file, params_gen, params_mesher, params_solver):
         stream.write('      SHAPE_DEFINITION\n')
         stream.write('        2\n')
         stream.write('        0.0  0.0 0.0 0.0\n')
-        stream.write(f'        {tf:1.2f}  0.0 0.0 {uc:1.5e}\n') 
+        stream.write(f'        {tf:1.2f}  0.0 0.0 {uz:1.5e}\n') 
         stream.write('      END_SHAPE_DEFINITION\n')
         stream.write('    END_FUNCTIONS\n')
         stream.write('    FUNCTIONS=  F_UXZ, DIMENSIONS= 3\n')
@@ -83,7 +85,7 @@ def writeAlyaKer(file, params_gen, params_mesher, params_solver):
         stream.write('      SHAPE_DEFINITION\n')
         stream.write('        2\n')
         stream.write('        0.0  0.0 0.0 0.0\n')
-        stream.write(f'        {tf:1.2f}  {u:1.5e} 0.0 {uc:1.5e}\n') 
+        stream.write(f'        {tf:1.2f}  {ux:1.5e} 0.0 {uz:1.5e}\n') 
         stream.write('      END_SHAPE_DEFINITION\n')
         stream.write('    END_FUNCTIONS\n')
         stream.write('    FUNCTIONS=  F_UYZ, DIMENSIONS= 3\n')
@@ -91,7 +93,7 @@ def writeAlyaKer(file, params_gen, params_mesher, params_solver):
         stream.write('      SHAPE_DEFINITION\n')
         stream.write('        2\n')
         stream.write('        0.0  0.0 0.0 0.0\n')
-        stream.write(f'        {tf:1.2f}  0.0 {u:1.5e} {uc:1.5e}\n') 
+        stream.write(f'        {tf:1.2f}  0.0 {uy:1.5e} {uz:1.5e}\n') 
         stream.write('      END_SHAPE_DEFINITION\n')
         stream.write('    END_FUNCTIONS\n')
         stream.write('    FUNCTIONS=  F_UXY, DIMENSIONS= 3\n')
@@ -99,7 +101,7 @@ def writeAlyaKer(file, params_gen, params_mesher, params_solver):
         stream.write('      SHAPE_DEFINITION\n')
         stream.write('        2\n')
         stream.write('        0.0  0.0 0.0 0.0\n')
-        stream.write(f'        {tf:1.2f}  {u:1.5e} {u:1.5e} 0.0\n') 
+        stream.write(f'        {tf:1.2f}  {ux:1.5e} {uy:1.5e} 0.0\n') 
         stream.write('      END_SHAPE_DEFINITION\n')
         stream.write('    END_FUNCTIONS\n')
     stream.write('  END_DISCRETE_FUNCTIONS\n')

@@ -22,7 +22,7 @@ else:
         pass
 
 def RVE_sol_start(file, meshPath, outputPath, iload,
-                  params_gen, params_mesher,
+                  params_mesher,
                   params_solver, params_material):
     """
     Alya writer files
@@ -35,7 +35,6 @@ def RVE_sol_start(file, meshPath, outputPath, iload,
     
     dash_iload = '-'+iload    
     writeAlyaDat(os.path.join(outputPath,file+dash_iload+'.dat'), file, dash_iload, params_solver)
-    writeAlyaKer(os.path.join(outputPath,file+dash_iload+'.ker.dat'), params_gen, params_mesher, params_solver)
 
     writeAlyaPos(os.path.join(outputPath,file+dash_iload+'.post.alyadat'))
     
@@ -48,6 +47,8 @@ def RVE_sol_start(file, meshPath, outputPath, iload,
     dim, lx, ly, lz = readAlyaGeo(os.path.join(meshPath,file+'.geo.dat'))
     if dim == 2:
         lz = params_mesher['c']
+        
+    writeAlyaKer(os.path.join(outputPath,file+dash_iload+'.ker.dat'), lx, ly, params_mesher, params_solver)
         
     writeAlyaDom(os.path.join(outputPath,file+dash_iload+'.dom.dat'), file, dim, nOfMaterials, kfl_coh)
 

@@ -52,15 +52,15 @@ def runRVEtool(parameters_file):
                 os.makedirs(outputPath)
             # Run Alya writer
             RVEsol.RVE_sol_start(JobName, mesh_output, outputPath, iload,
-                                 params['RVE_mesher'],
-                                 params['RVE_solver'], params['Material'])
+                                 params['RVE_gen'], params['RVE_mesher'],
+                                 params['RVE_solver'], params['Material'], params['General'])
         elif params['RVE_mesher']['domain'] == '3D':
             if not os.path.exists(outputPath):
                 os.makedirs(outputPath)
             # Run Alya writer
             RVEsol.RVE_sol_start(JobName, mesh_output, outputPath, iload,
-                                 params['RVE_mesher'],
-                                 params['RVE_solver'], params['Material'])
+                                 params['RVE_gen'], params['RVE_mesher'],
+                                 params['RVE_solver'], params['Material'], params['General'])
         else:
             continue
         
@@ -74,17 +74,7 @@ if __name__=='__main__':
         print(f"The provided experiment file path is: {exp_file}")
     else:
         print(f"Error: The experiment {exp_file} does not exist.")
-        
-    #parameters_file = 'Vallmajo2023_5x5.yaml'          # Vallmajo without voids small size
-    #parameters_file = 'Vallmajo2023_15x15.yaml'        # Vallmajo without voids
-    #parameters_file = 'Vallmajo2023_15x15_svoids.yaml' # Vallmajo with small voids 7%
-    #parameters_file = 'Vallmajo2023_15x15_lvoids.yaml' # Vallmajo with small voids 7%
-    #parameters_file = 'Liu2019_5x5.yaml'               # Liu
-    #parameters_file = 'CAELESTIS_15x15.yaml'            # CAELESTIS without voids
-    
-    #parameters_file = 'fibres_list.yaml'
-    #parameters_file = 'RVE_0001.yaml'
-    #parameters_file = os.path.join("experiments", parameters_file)
-        
+        exit(1)
+
     # Run program
     runRVEtool(exp_file)    

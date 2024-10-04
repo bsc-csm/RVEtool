@@ -6,6 +6,12 @@
 General:
     JobName: RVE2d_Liu2019_5x5
     output_path: output
+    Machine: 'MareNostrum5'
+    Cores: 112
+    QoS: 'gp_debug'
+    Account: 'bsc21'
+    Execution_timeHH: '02'
+    Project: 'Paper'
 
 ###############################################################################
 # Material properties
@@ -112,5 +118,6 @@ RVE_solver:
     listloads: ['11', '22', '12', '23']
     debug:     True
     eps:       1.0e-5
+    BCtype:    'Periodic'      # Periodic # Linear # Standard # RandomPath       
     tf:        1.0
     tinc:      1.0

@@ -53,8 +53,19 @@ RVEtool uses a specific RVE generator not available as opensource. Source code c
 git submodule update --init --recursive
 ```
 
-## Usage
+## General usage
 The repository contains a main file `RVEtool.py` which loads a `yaml` file containing all the user inputs.
+
+```
+python3 RVEtool.py --exp-file=/examples/job_name.yaml
+```
+
+## Existing DoE
+RVEtool has also the capability to mesh parts from existing drawings (.npz files) and configure the model through `yaml` file.
+
+```
+python3 RVEdoe.py --doe-path=/examples/existing-doe/
+```
 
 ## Output models
 The RVE model generated here referred to as `jobName` is stored in the `output` folder. This folder is generated automatically if no exists. The user can define the number of load case scenarios for the RVE `jobName`. The current load cases are derived from transversally isotropic materials and they are the following:

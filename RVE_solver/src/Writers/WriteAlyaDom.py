@@ -28,6 +28,7 @@ def writeAlyaDom(file, filename, ndime, nmate, generateCohesiveElements):
     stream.write('  TRANSLATION:                     XTRAN= 0.0 YTRAN= 0.0 ZTRAN= 0.0\n')
     stream.write('  EXTRAPOLATE_BOUNDARY_CONDITIONS: ON\n')
     stream.write('  BOUNDARY_ELEMENT:                OFF\n')
+    stream.write('  GROUPS=                          1024, SEQUENTIAL_FRONT\n')
     stream.write('END_STRATEGY\n')
     stream.write('$-------------------------------------------------------------------\n')
     stream.write('GEOMETRY\n')

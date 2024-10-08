@@ -4,17 +4,17 @@ def writeAlyaKer(file, lx, ly, iload, params_mesher, params_solver):
     """ Alya caseName.ker.dat file
     """
     # Get inputs
-    dim   = params_mesher['domain']
-    debug = params_solver['debug']
-    tf    = params_solver['tf']
-    eps   = params_solver['eps']
+    dim   = str(params_mesher['domain'])
+    debug = bool(params_solver['debug'])
+    tf    = float(params_solver['tf'])
+    eps   = float(params_solver['eps'])
     try:
-        BCtype = params_solver['BCtype']
+        BCtype = str(params_solver['BCtype'])
     except:
         BCtype = 'Periodic'
     ux    = lx*eps
     uy    = ly*eps 
-    uz    = params_mesher['c']*eps
+    uz    = float(params_mesher['c'])*eps
     
     stream = open(file, 'w')
     

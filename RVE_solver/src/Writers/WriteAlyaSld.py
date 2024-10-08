@@ -5,40 +5,40 @@ def writeAlyaSld2D(file, filename, dash_iload, kfl_timei, kfl_coh, nmate, iload,
     """
 
     try:
-        project_name = params_job['Project']
+        project_name = str(params_job['Project'])
     except:
         project_name = 'Name'
     
     # Get general material properties (mandatory)
     rhof  = float(params_material['Fibre']['rhof'])
-    E22   = params_material['Fibre']['E22']
-    nu12  = params_material['Fibre']['nu12']
-    rhom  = params_material['Matrix']['rhom']
-    E     = params_material['Matrix']['E']
-    nu    = params_material['Matrix']['nu']
+    E22   = float(params_material['Fibre']['E22'])
+    nu12  = float(params_material['Fibre']['nu12'])
+    rhom  = float(params_material['Matrix']['rhom'])
+    E     = float(params_material['Matrix']['E'])
+    nu    = float(params_material['Matrix']['nu'])
     # Voids (optional)
     try:
         rhov  = float(params_material['Void']['rhov'])
-        E22v  = params_material['Void']['E22v']
-        nu12v = params_material['Void']['nu12v']
+        E22v  = float(params_material['Void']['E22v'])
+        nu12v = float(params_material['Void']['nu12v'])
     except:
         rhov, E22v, nu12v = 0.0, 0.0, 0.0
     try:
         # Cohesive (optional)
         rhoc  = float(params_material['Cohesive']['rhoc'])
-        GIc   = params_material['Cohesive']['GIc']
-        GIIc  = params_material['Cohesive']['GIIc']
-        tauI  = params_material['Cohesive']['tauI']
-        tauII = params_material['Cohesive']['tauII']
-        etaBK = params_material['Cohesive']['etaBK']
+        GIc   = float(params_material['Cohesive']['GIc'])
+        GIIc  = float(params_material['Cohesive']['GIIc'])
+        tauI  = float(params_material['Cohesive']['tauI'])
+        tauII = float(params_material['Cohesive']['tauII'])
+        etaBK = float(params_material['Cohesive']['etaBK'])
         Kp    = float(params_material['Cohesive']['Kp'])
     except:
         rhoc, GIc, GIIc, tauI, tauII, etaBK, Kp = 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0
 
     # Get parameters solver
-    nlgeom = params_solver['nlgeom']
+    nlgeom = bool(params_solver['nlgeom'])
     try:
-        BCtype = params_solver['BCtype']
+        BCtype = str(params_solver['BCtype'])
     except:
         BCtype = 'Periodic'
         
@@ -260,46 +260,46 @@ def writeAlyaSld3D(file, filename, dash_iload, kfl_timei, kfl_coh, nmate, iload,
     """ Alya caseName.sld.dat file
     """
     try:
-        project_name = params_job['Project']
+        project_name = str(params_job['Project'])
     except:
         project_name = 'Name'
         
     # Get general material properties (mandatory)
     rhof  = float(params_material['Fibre']['rhof'])
-    E11   = params_material['Fibre']['E11']
-    E22   = params_material['Fibre']['E22']
-    nu12  = params_material['Fibre']['nu12']
-    nu23  = params_material['Fibre']['nu23']
-    G12   = params_material['Fibre']['G12']
-    rhom  = params_material['Matrix']['rhom']
-    E     = params_material['Matrix']['E']
-    nu    = params_material['Matrix']['nu']
+    E11   = float(params_material['Fibre']['E11'])
+    E22   = float(params_material['Fibre']['E22'])
+    nu12  = float(params_material['Fibre']['nu12'])
+    nu23  = float(params_material['Fibre']['nu23'])
+    G12   = float(params_material['Fibre']['G12'])
+    rhom  = float(params_material['Matrix']['rhom'])
+    E     = float(params_material['Matrix']['E'])
+    nu    = float(params_material['Matrix']['nu'])
     # Voids (optional)
     try:
         rhov  = float(params_material['Void']['rhov'])
-        E11v  = params_material['Void']['E11v']
-        E22v  = params_material['Void']['E22v']
-        nu12v = params_material['Void']['nu12v']
-        nu23v = params_material['Void']['nu23v']
-        G12v  = params_material['Void']['G12v']
+        E11v  = float(params_material['Void']['E11v'])
+        E22v  = float(params_material['Void']['E22v'])
+        nu12v = float(params_material['Void']['nu12v'])
+        nu23v = float(params_material['Void']['nu23v'])
+        G12v  = float(params_material['Void']['G12v'])
     except:
         rhov, E11v, E22v, nu12v, nu23v, G12v = 0.0, 0.0, 0.0, 0.0, 0.0, 0.0
     # Cohesives (optional)
     try:
         rhoc  = float(params_material['Cohesive']['rhoc'])
-        GIc   = params_material['Cohesive']['GIc']
-        GIIc  = params_material['Cohesive']['GIIc']
-        tauI  = params_material['Cohesive']['tauI']
-        tauII = params_material['Cohesive']['tauII']
-        etaBK = params_material['Cohesive']['etaBK']
+        GIc   = float(params_material['Cohesive']['GIc'])
+        GIIc  = float(params_material['Cohesive']['GIIc'])
+        tauI  = float(params_material['Cohesive']['tauI'])
+        tauII = float(params_material['Cohesive']['tauII'])
+        etaBK = float(params_material['Cohesive']['etaBK'])
         Kp    = float(params_material['Cohesive']['Kp'])
     except:
         rhoc, GIc, GIIc, tauI, tauII, etaBK, Kp = 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0
         
     # Get parameters solver
-    nlgeom = params_solver['nlgeom']
+    nlgeom = bool(params_solver['nlgeom'])
     try:
-        BCtype = params_solver['BCtype']
+        BCtype = str(params_solver['BCtype'])
     except:
         BCtype = 'Periodic'
         
@@ -424,7 +424,7 @@ def writeAlyaSld3D(file, filename, dash_iload, kfl_timei, kfl_coh, nmate, iload,
         stream.write('    SOLVER:             CG\n')
     stream.write('    CONVERGENCE:        ITERATIONS= 10000, TOLERANCE= 1.0E-5\n')
     stream.write('    PRECONDITIONER:     DIAGONAL\n')
-    stream.write('    COARSE:             ON\n')
+    stream.write('    COARSE:             OFF\n')
     stream.write('    OPTIONS:            ZERO_FIXITY\n')
     if debug:
         stream.write('    OUTPUT:             CONVERGENCE\n')

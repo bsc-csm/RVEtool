@@ -215,7 +215,7 @@ def writeAlyaSld2D(file, filename, dash_iload, kfl_timei, kfl_coh, nmate, iload,
         stream.write('    2 & 3 11 0.0 0.0, DISCRETE_FUNCTIONS= DGRAD\n')
         stream.write('    1 & 4 11 0.0 0.0, DISCRETE_FUNCTIONS= DGRAD\n')
         stream.write('    2 & 4 11 0.0 0.0, DISCRETE_FUNCTIONS= DGRAD\n')
-    elif BCtype == 'Standard':
+    elif BCtype == 'Standard' or BCtype == 'Manual':
         stream.write('  CODES, NODES\n')
         if iload == '11' or iload == 'XX':
             # Transverse tension
@@ -247,11 +247,13 @@ def writeAlyaSld2D(file, filename, dash_iload, kfl_timei, kfl_coh, nmate, iload,
             stream.write('        2 & 4 11 1.0 1.0, DISCRETE_FUNCTIONS= F_UXY\n')
             stream.write('            3 10 0.0 0.0\n')
             stream.write('            4 10 1.0 0.0, DISCRETE_FUNCTIONS= F_UXX\n')
+    
     stream.write('  END_CODES\n')
     stream.write('END_BOUNDARY_CONDITIONS\n')
     stream.write('$-------------------------------------------------------------------\n')
     
     stream.close()
+
     
 def writeAlyaSld3D(file, filename, dash_iload, kfl_timei, kfl_coh, nmate, iload, lx, ly, lz, debug,
                    params_solver, params_material, params_job):
@@ -493,8 +495,12 @@ def writeAlyaSld3D(file, filename, dash_iload, kfl_timei, kfl_coh, nmate, iload,
         stream.write('            6 000 0.0 0.0 0.0, DISCRETE_FUNCTIONS= DGRAD\n')
         stream.write('        1 & 3 000 0.0 0.0 0.0, DISCRETE_FUNCTIONS= DGRAD\n')
         stream.write('        1 & 4 000 0.0 0.0 0.0, DISCRETE_FUNCTIONS= DGRAD\n')
+        stream.write('        1 & 5 000 0.0 0.0 0.0, DISCRETE_FUNCTIONS= DGRAD\n')
+        stream.write('        1 & 6 000 0.0 0.0 0.0, DISCRETE_FUNCTIONS= DGRAD\n')
         stream.write('        2 & 3 000 0.0 0.0 0.0, DISCRETE_FUNCTIONS= DGRAD\n')
         stream.write('        2 & 4 000 0.0 0.0 0.0, DISCRETE_FUNCTIONS= DGRAD\n')
+        stream.write('        2 & 5 000 0.0 0.0 0.0, DISCRETE_FUNCTIONS= DGRAD\n')
+        stream.write('        2 & 6 000 0.0 0.0 0.0, DISCRETE_FUNCTIONS= DGRAD\n')
         stream.write('        3 & 5 000 0.0 0.0 0.0, DISCRETE_FUNCTIONS= DGRAD\n')
         stream.write('        3 & 6 000 0.0 0.0 0.0, DISCRETE_FUNCTIONS= DGRAD\n')   
         stream.write('        4 & 5 000 0.0 0.0 0.0, DISCRETE_FUNCTIONS= DGRAD\n')
@@ -518,8 +524,12 @@ def writeAlyaSld3D(file, filename, dash_iload, kfl_timei, kfl_coh, nmate, iload,
         stream.write('            6 111 0.0 0.0 0.0, DISCRETE_FUNCTIONS= DGRAD\n')
         stream.write('        1 & 3 111 0.0 0.0 0.0, DISCRETE_FUNCTIONS= DGRAD\n')
         stream.write('        1 & 4 111 0.0 0.0 0.0, DISCRETE_FUNCTIONS= DGRAD\n')
+        stream.write('        1 & 5 111 0.0 0.0 0.0, DISCRETE_FUNCTIONS= DGRAD\n')
+        stream.write('        1 & 6 111 0.0 0.0 0.0, DISCRETE_FUNCTIONS= DGRAD\n')
         stream.write('        2 & 3 111 0.0 0.0 0.0, DISCRETE_FUNCTIONS= DGRAD\n')
         stream.write('        2 & 4 111 0.0 0.0 0.0, DISCRETE_FUNCTIONS= DGRAD\n')
+        stream.write('        2 & 5 111 0.0 0.0 0.0, DISCRETE_FUNCTIONS= DGRAD\n')
+        stream.write('        2 & 6 111 0.0 0.0 0.0, DISCRETE_FUNCTIONS= DGRAD\n')
         stream.write('        3 & 5 111 0.0 0.0 0.0, DISCRETE_FUNCTIONS= DGRAD\n')
         stream.write('        3 & 6 111 0.0 0.0 0.0, DISCRETE_FUNCTIONS= DGRAD\n')   
         stream.write('        4 & 5 111 0.0 0.0 0.0, DISCRETE_FUNCTIONS= DGRAD\n')
@@ -533,7 +543,7 @@ def writeAlyaSld3D(file, filename, dash_iload, kfl_timei, kfl_coh, nmate, iload,
         stream.write('    2 & 4 & 5 111 0.0 0.0 0.0, DISCRETE_FUNCTIONS= DGRAD\n')
         stream.write('    2 & 4 & 6 111 0.0 0.0 0.0, DISCRETE_FUNCTIONS= DGRAD\n')
             
-    elif BCtype == 'Standard':
+    elif BCtype == 'Standard' or BCtype == 'Manual':
         stream.write('  CODES, NODES\n')
         if iload == '11' or iload == 'ZZ':
             # Longitudinal tension in ZZ

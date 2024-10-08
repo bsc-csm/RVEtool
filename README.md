@@ -66,7 +66,7 @@ git submodule update --init --recursive
 The repository contains a main file named as `RVEtool.py` which loads a YAML file containing all the user inputs necessary for the generation, meshing and resolution of the micromechanical model. To command to run the RVEtool is:
 
 ```
-$ python3 RVEtool.py --exp-file=/examples/job_name.yaml
+python3 RVEtool.py --exp-file=/examples/job_name.yaml
 ```
 
 This is an example of the YAML configuration file for the RVEtool preferences:
@@ -246,5 +246,4 @@ rvetool\
    │     └── ...
    └── README.md The main readme\
 ```
-## Output models
 

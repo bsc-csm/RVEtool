@@ -47,7 +47,7 @@ def runRVEtool(parameters_file):
     # Create load case scenarios
     for iload in params['RVE_solver']['listloads']:
         outputPath = os.path.join(solve_output, JobName+'-'+iload)
-        if params['RVE_mesher']['domain'] == '2D' and iload in ['11','22','12']:
+        if params['RVE_mesher']['domain'] == '2D' and iload in ['11','22','12','XX','YY','XY']:
             if not os.path.exists(outputPath):
                 os.makedirs(outputPath)
             # Run Alya writer

@@ -1,9 +1,9 @@
 def writeAlyaDat(file, filename, dash_iload, params_solver):
     """ Alya caseName.dat file
     """
-    debug = params_solver['debug']
-    tf    = params_solver['tf']
-    tinc  = params_solver['tinc']
+    debug = bool(params_solver['debug'])
+    tf    = float(params_solver['tf'])
+    tinc  = float(params_solver['tinc'])
     
     stream = open(file, 'w')
     

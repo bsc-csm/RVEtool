@@ -180,7 +180,7 @@ RVE_solver:
     BCtype: string               # Boundary condition type ('Periodic', 'Linear', 'Manual' or 'Random')
     tf: float                    # Final time of simulation
     tinc: float                  # Time increment for simulation (time step size)
-``
+```
 
 ## Existing DoE
 RVEtool has also the capability to mesh parts from existing drawings (.npz files) and configure the model through `yaml` file.

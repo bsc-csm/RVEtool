@@ -63,26 +63,19 @@ git submodule update --init --recursive
 ```
 
 ## General usage
-The repository contains a main file named as `RVEtool.py` which loads a `yaml` file containing all the user inputs necessary for the generation, meshing and resolution of the micromechanical model. To command to run the RVEtool is:
+The repository contains a main file named as `RVEtool.py` which loads a YAML file containing all the user inputs necessary for the generation, meshing and resolution of the micromechanical model. To command to run the RVEtool is:
 
 ```
 $ python3 RVEtool.py --exp-file=/examples/job_name.yaml
 ```
 
-# RVE Tool Documentation
-
-This is an example of the YAML configuration for the RVE Tool preferences:
-
-# RVE Tool Documentation
-
-This is an example of the YAML configuration for the RVE Tool preferences:
+This is an example of the YAML configuration file for the RVEtool preferences:
 
 ```yaml
 
 ###############################################################################
 # RVE Tool General preferences
 ###############################################################################
-# General preferences.
 General:
     JobName: string              # Job name
     output_path: string          # Output directory path
@@ -125,7 +118,7 @@ Material:
         Kp: float                # Penalty stiffness (not used)
 
 ###############################################################################
-# RVE Generator preferences (RVE_gen/src/Inputs_RVE_generator.py)
+# RVE Generator preferences 
 ###############################################################################
 RVE_gen:
     R_fibre: float               # Fibre average radius [mm]
@@ -165,29 +158,29 @@ RVE_gen:
     kfl_plot: boolean            # Interactive plot option (true or false)
 
 ###############################################################################
-# RVE Mesher preferences (RVE_mesher/src/RVEmsh.py)
+# RVE Mesher preferences 
 ###############################################################################
 RVE_mesher:
-    gmshBinFile_path: string     # Path to gmsh binary
-    gmsh2alya_path: string       # Path to gmsh2alya script
+    gmshBinFile_path: string     # Path to `gmsh` binary
+    gmsh2alya_path: string       # Path to `gmsh2alya` script
     domain: string               # Meshing domain type ("2D" or "3D")
-    h: float                     # In-plane element size for 2D case
+    h: float                     # In-plane element size
     cohes: boolean               # Enable/disable cohesive elements
-    c: float                     # Out-plane thickness for 3D case
-    nOfLevels: integer           # Number of element layers through RVE thickness
+    c: float                     # Out-plane thickness (only for 3D)
+    nOfLevels: integer           # Number of element through RVE thickness
 
 ###############################################################################
-# RVE Solver preferences (RVE_solver/src/RVEsol.py)
+# RVE Solver preferences 
 ###############################################################################
 RVE_solver:
     nlgeom: boolean              # Enable/disable nonlinear geometry
-    listloads: list[string]      # List of loads to apply ('11', '22', '12', '23')
+    listloads: list[string]      # List of loads to apply: "11", "22", "33", "23", "13", "12" (material system) or "XX", "YY", "ZZ", "YZ", "XZ", "XY"  (global system).
     debug: boolean               # Enable/disable debugging
-    eps: float                   # Convergence tolerance
-    BCtype: string               # Boundary condition type ('Periodic', 'Linear', etc.)
+    eps: float                   # Far-field strain
+    BCtype: string               # Boundary condition type ('Periodic', 'Linear', 'Manual' or 'Random')
     tf: float                    # Final time of simulation
-    tinc: float                  # Time increment for simulation
-
+    tinc: float                  # Time increment for simulation (time step size)
+``
 
 ## Existing DoE
 RVEtool has also the capability to mesh parts from existing drawings (.npz files) and configure the model through `yaml` file.

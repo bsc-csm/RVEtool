@@ -183,6 +183,7 @@ RVE_solver:
 ```
 
 ## Existing DoE
+
 RVEtool has also the capability to mesh parts from existing drawings (.npz files) and configure the model through `yaml` file.
 
 ```
@@ -190,7 +191,8 @@ python3 RVEdoe.py --doe-path=/examples/existing-doe/
 ```
 
 ## Output models
-The RVE model generated here referred to as `jobName` is stored in the `output` folder. This folder is generated automatically if no exists. The user can define the number of load case scenarios for the RVE `jobName`. The current load cases are derived from transversally isotropic materials and they are the following:
+
+The RVE model generated here referred to as `jobName` is stored in the `output_path` folder. This folder is generated automatically if no exists. The user can define the number of load case scenarios for the RVE `jobName` following the material system (1-2-3) or the global system (x-y-z). The load cases available for 2D and 3D are the following:
 
 2D models:
 - Transverse tension (11 componenent)
@@ -200,10 +202,12 @@ The RVE model generated here referred to as `jobName` is stored in the `output` 
 3D models:
 - Longitudinal tension (11 component)
 - Transverse tension (22 componenent)
-- In-plane shear (12 component)
+- Transverse tension (33 componenent) 
 - Out-of-plane shear (23 compomnent)
+- Out-of-plane shear (13 compomnent) 
+- In-plane shear (12 component)
 
-An example of the resulting directory (3D model) for the output folder is the following:
+An example of the resulting directory (3D model, four load cases) for the output folder is the following:
 ```bash
 .
 rvetool\

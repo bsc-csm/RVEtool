@@ -197,7 +197,7 @@ def writeAlyaSld2D(file, filename, dash_iload, kfl_timei, kfl_coh, nmate, iload,
     stream.write('BOUNDARY_CONDITIONS, TRANSIENT\n')
     if BCtype == 'Periodic':
         stream.write('  PARAMETERS\n')
-        stream.write('    DISPLACEMENT_GRADIENT: DISCRETE_FUNCTIONS= DGRAD\n')
+        stream.write('    DISPLACEMENT_GRADIENT: PERIODIC, DISCRETE_FUNCTIONS= DGRAD\n')
         stream.write('  END_PARAMETERS\n')
         stream.write('  CODES, NODES\n')
         stream.write('    1 & 3 11 0.0 0.0, DISCRETE_FUNCTIONS= DGRAD\n')
@@ -205,6 +205,9 @@ def writeAlyaSld2D(file, filename, dash_iload, kfl_timei, kfl_coh, nmate, iload,
         stream.write('    1 & 4 11 0.0 0.0, DISCRETE_FUNCTIONS= DGRAD\n')
         stream.write('    2 & 4 11 0.0 0.0, DISCRETE_FUNCTIONS= DGRAD\n')
     elif BCtype == 'Linear':
+        stream.write('  PARAMETERS\n')
+        stream.write('    DISPLACEMENT_GRADIENT: LINEAR, DISCRETE_FUNCTIONS= DGRAD\n')
+        stream.write('  END_PARAMETERS\n')
         stream.write('  CODES, NODES\n')
         stream.write('        1 11 0.0 0.0, DISCRETE_FUNCTIONS= DGRAD\n')
         stream.write('        2 11 0.0 0.0, DISCRETE_FUNCTIONS= DGRAD\n')
@@ -486,7 +489,7 @@ def writeAlyaSld3D(file, filename, dash_iload, kfl_timei, kfl_coh, nmate, iload,
     stream.write('BOUNDARY_CONDITIONS, TRANSIENT\n')
     if BCtype == 'Periodic':
         stream.write('  PARAMETERS\n')
-        stream.write('    DISPLACEMENT_GRADIENT: DISCRETE_FUNCTIONS= DGRAD\n')
+        stream.write('    DISPLACEMENT_GRADIENT: PERIODIC, DISCRETE_FUNCTIONS= DGRAD\n')
         stream.write('  END_PARAMETERS\n')
         stream.write('  CODES, NODES\n')
         stream.write('    1 & 3 & 5 111 0.0 0.0 0.0, DISCRETE_FUNCTIONS= DGRAD\n')
@@ -499,6 +502,9 @@ def writeAlyaSld3D(file, filename, dash_iload, kfl_timei, kfl_coh, nmate, iload,
         stream.write('    2 & 4 & 6 111 0.0 0.0 0.0, DISCRETE_FUNCTIONS= DGRAD\n')
         
     elif BCtype == 'Linear':
+        stream.write('  PARAMETERS\n')
+        stream.write('    DISPLACEMENT_GRADIENT: LINEAR, DISCRETE_FUNCTIONS= DGRAD\n')
+        stream.write('  END_PARAMETERS\n')
         stream.write('  CODES, NODES\n')
         stream.write('            1 111 0.0 0.0 0.0, DISCRETE_FUNCTIONS= DGRAD\n')
         stream.write('            2 111 0.0 0.0 0.0, DISCRETE_FUNCTIONS= DGRAD\n')

@@ -9,7 +9,11 @@
 
 RVEtool is a high-performance modeling package that integrates various tools for meshing and performing finite element analysis (FEA) on micromechanical unit-cells from fiber-reinforced materials. Its primary finite element solver for high-fidelity structural mechanics simulations is Alya multiphysics, designed for large-scale, high-performance computing. Additionally, RVEtool is optimized for generating large-scale synthetic datasets, facilitating the deployment of advanced Artificial Intelligence (AI) models and enabling Uncertainty Quantification Analysis (UQA) when used with the PyCOMPSs parallel computing framework.
 
-It has three main modules: 
+## Synthetic data generation
+
+For synthetic data generation the RVEtool can be orchestrated by [PyCOMPSs](https://pypi.org/project/pycompss/) parallel framework. The use of PyCOMPSs allow to perform large-scale Design of Experiments (DoE) when is executed in HPC environments.
+
+## RVEtool modules
 
   * `RVE_gen`: It requires the use of `.npz` files describing the morphology of the unit-cell.
   * `RVE_mesher`: It uses [Gmsh](https://gmsh.info) as main 2-d and 3-d finite element mesh generator with built-in pre processing capabilities.
@@ -35,8 +39,8 @@ It has three main modules:
 The RVEtool has the capability to apply different types of boundary conditions:
 
 - Linear BCs: this method uses the prescription of the deformation gradient as `(F-I)`.
-- Periodic BCs: this method uses displacement fluctuations. 
-- Manual with PBCs: this method is equivalent but requires a specific constraint of faces, edges and nodes to represent a loading case scenario.
+- Periodic BCs: this method uses displacement fluctuations and prescribes the deformation gradient as `(F-I)`. 
+- Dirichlet with PBCs: this method is equivalent but requires a specific constraint of faces, edges and nodes to represent a loading case scenario.
 
 ## Pre-requisites
 
@@ -184,10 +188,21 @@ RVE_solver:
 
 ## Existing DoE
 
-RVEtool has also the capability to mesh parts from existing drawings (.npz files) and configure the model through `yaml` file.
+RVEtool has also the capability to mesh parts from existing drawings (.npz files) and configure the model through `YAML` file. In order to do that it is important that the folder of experiments have the same name as the one configured in the `YAML` file. For example:
+
+Copy the DoE folder in located in /examples/ named as 'experiments' to the RVEtool root path:
+```
+cp -r ./examples/experiments .
+```
 
 ```
-python3 RVEdoe.py --doe-path=/examples/existing-doe/
+python3 RVEdoe.py --doe-path=Full Path/experiments/
+```
+
+or
+
+```
+python3 RVEdoe.py -d /Full Path/experiments/
 ```
 
 ## Output models

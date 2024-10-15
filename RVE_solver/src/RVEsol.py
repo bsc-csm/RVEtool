@@ -23,7 +23,7 @@ else:
         pass
 
 def RVE_sol_start(file, meshPath, outputPath, iload,
-                  params_gen, params_mesher,
+                  params_mesher,
                   params_solver, params_material, params_job):
     """
     Alya writer files

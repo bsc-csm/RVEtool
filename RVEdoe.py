@@ -30,7 +30,7 @@ def runRVEtool_from_existing_doe(dataset_folder):
         job_name_without_ext = os.path.splitext(job_name)[0]
         parameters_file = os.path.join(dataset_folder, job_name)
         # Run program
-        os.chdir(dataset_folder+'/../')
+        os.chdir(dataset_folder+'../')
         RVEtool.runRVEtool(parameters_file)
         
     return

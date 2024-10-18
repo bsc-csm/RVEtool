@@ -200,7 +200,7 @@ RVE_solver:
     nlgeom: boolean              # Enable/disable nonlinear geometry
     BCtype: string               # Boundary condition type ("Periodic", "Linear", "Dirichlet" or "Random")
     TimeIntegration: string      # Time integration scheme ("Static" or "Dynamic")
-    matModel: string             # Constitutive model for the matrix ("Elastic", "Hardening", "Melro", "Nguyen" )
+    matModel: string             # Constitutive model for the matrix ("Elastic", "Harli", "Melro", "Nguyen" )
     eps: float                   # Far-field strain
     tf: float                    # Final time of simulation
     tinc: float                  # Time increment for simulation (time step size)

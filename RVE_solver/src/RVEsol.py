@@ -52,10 +52,10 @@ def RVE_sol_start(file, meshPath, outputPath, iload,
     writeAlyaDom(os.path.join(outputPath,file+dash_iload+'.dom.dat'), file, dim, nOfMaterials, kfl_coh)
 
     if dim == 2:
-        writeAlyaSld2D(os.path.join(outputPath,file+dash_iload+'.sld.dat'), file, dash_iload, 'STATIC', kfl_coh, nOfMaterials, iload, lx, ly, lz, params_solver['debug'], params_solver, params_material, params_job)
+        writeAlyaSld2D(os.path.join(outputPath,file+dash_iload+'.sld.dat'), file, dash_iload, kfl_coh, nOfMaterials, iload, lx, ly, lz, params_solver['debug'], params_solver, params_material, params_job)
 
     else:
-        writeAlyaSld3D(os.path.join(outputPath,file+dash_iload+'.sld.dat'), file, dash_iload, 'STATIC', kfl_coh, nOfMaterials, iload, lx, ly, lz, params_solver['debug'], params_solver, params_material, params_job)
+        writeAlyaSld3D(os.path.join(outputPath,file+dash_iload+'.sld.dat'), file, dash_iload, kfl_coh, nOfMaterials, iload, lx, ly, lz, params_solver['debug'], params_solver, params_material, params_job)
 
     # Get job setup
     try:

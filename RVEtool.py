@@ -1,5 +1,6 @@
 import os
 import yaml
+import shutil
 import argparse
 try:
     from RVE_gen.rve_generator import RVEgen
@@ -36,7 +37,9 @@ def runRVEtool(parameters_file):
     try:
         RVEgen.RVE_gen_start(JobName, gen_output, params['RVE_gen'])
     except:
-        pass
+        file_name_without_ext = os.path.splitext(parameters_file)[0]
+        npz_file = file_name_without_ext + '.npz'
+        shutil.copy(npz_file, gen_output)
         
     # RVE mesher
     #-------------------------------------------------------------------

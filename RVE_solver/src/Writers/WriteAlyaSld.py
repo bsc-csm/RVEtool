@@ -1,5 +1,5 @@
 
-def writeAlyaSld2D(file, filename, dash_iload, kfl_timei, kfl_coh, nmate, iload, lx, ly, lz, debug,
+def writeAlyaSld2D(file, filename, dash_iload, kfl_coh, nmate, iload, lx, ly, lz, debug,
                    params_solver, params_material, params_job):
     """ Alya caseName.sld.dat file
     """
@@ -8,14 +8,38 @@ def writeAlyaSld2D(file, filename, dash_iload, kfl_timei, kfl_coh, nmate, iload,
         project_name = str(params_job['Project'])
     except:
         project_name = 'Name'
+    try:
+        kfl_timei = str(params_solver['TimeIntegration'])
+    except:
+        kfl_timei = 'Static'
+    try:
+        vecto = str(params_solver['vecto'])
+    except:
+        vecto = False
+    try:
+        matModel = str(params_solver['matModel'])
+    except:
+        matModel = 'Elastic'
     
     # Get general material properties (mandatory)
     rhof  = float(params_material['Fibre']['rhof'])
     E22   = float(params_material['Fibre']['E22'])
     nu12  = float(params_material['Fibre']['nu12'])
     rhom  = float(params_material['Matrix']['rhom'])
-    E     = float(params_material['Matrix']['E'])
-    nu    = float(params_material['Matrix']['nu'])
+    if matModel == 'Harli':
+        E     = float(params_material['Matrix']['Elastic']['E'])
+        nu    = float(params_material['Matrix']['Elastic']['nu'])
+        sigY0 = float(params_material['Matrix']['Plasticity Harli']['sigY0'])
+        H     = float(params_material['Matrix']['Plasticity Harli']['H'])
+        beta  = float(params_material['Matrix']['Plasticity Harli']['beta'])
+    else:
+        try:
+            E     = float(params_material['Matrix']['E'])
+            nu    = float(params_material['Matrix']['nu'])
+        except:
+            E     = float(params_material['Matrix']['Elastic']['E'])
+            nu    = float(params_material['Matrix']['Elastic']['nu'])
+            
     # Voids (optional)
     try:
         rhov  = float(params_material['Void']['rhov'])
@@ -100,7 +124,7 @@ def writeAlyaSld2D(file, filename, dash_iload, kfl_timei, kfl_coh, nmate, iload,
     stream.write('$-------------------------------------------------------------------\n')
     stream.write('PHYSICAL_PROBLEM\n')
     stream.write('  PROBLEM_DEFINITION\n')
-    if kfl_timei == 'STATIC':
+    if kfl_timei == 'Static':
         stream.write('    TEMPORAL_DERIVATIVES: STATIC\n')
     else:
         stream.write('    TEMPORAL_DERIVATIVES: DYNAMIC\n')
@@ -115,8 +139,12 @@ def writeAlyaSld2D(file, filename, dash_iload, kfl_timei, kfl_coh, nmate, iload,
     stream.write('  PROPERTIES\n')
     stream.write('    MATERIAL          = 1\n')
     stream.write(f'    DENSITY           = {rhom:1.4e}\n' )
-    stream.write('    CONSTITUTIVE_MODEL: ISOTROPIC \\ \n')
-    stream.write(f'      {E:1.4e} {nu:1.4f}\n')
+    if matModel == 'Elastic':
+        stream.write('    CONSTITUTIVE_MODEL: ISOTROPIC \\ \n')
+        stream.write(f'      {E:1.4e} {nu:1.4f}\n')
+    elif matModel == 'Harli':
+        stream.write('    CONSTITUTIVE_MODEL: HARLI \\ \n')
+        stream.write(f'      {E:1.4e} {nu:1.4f} {sigY0:1.4e} {H:1.4f} {beta:1.4f}\n')
     stream.write('    MATERIAL          = 2\n')
     stream.write(f'    DENSITY           = {rhof:1.4e}\n' )
     stream.write('    CONSTITUTIVE_MODEL: ISOTROPIC \\ \n')
@@ -139,11 +167,16 @@ def writeAlyaSld2D(file, filename, dash_iload, kfl_timei, kfl_coh, nmate, iload,
     stream.write('$-------------------------------------------------------------------\n')
     stream.write('NUMERICAL_TREATMENT\n')
     stream.write('  TIME_TREATMENT:       IMPLICIT\n')
-    stream.write('  TIME_INTEGRATION:     NEWMARK, DAMPED\n')
+    if kfl_timei == 'Static':
+        stream.write('  TIME_INTEGRATION:     NEWMARK\n')
+    else:
+        stream.write('  TIME_INTEGRATION:     NEWMARK, DAMPED\n')
     stream.write('  STEADY_STATE:         OFF\n')
     stream.write('  ALGEBRAIC_SOLVER\n')
-    stream.write('    SOLVER:             CG\n')
-    stream.write('$    SOLVER:             GMRES, KRYLOV= 200\n')
+    if kfl_coh == True:
+        stream.write('    SOLVER:             GMRES, KRYLOV= 500\n')
+    else:
+        stream.write('    SOLVER:             CG\n')
     stream.write('    CONVERGENCE:        ITERATIONS= 3000, TOLERANCE= 1.0E-6\n')
     stream.write('    PRECONDITIONER:     DIAGONAL\n')
     stream.write('    COARSE:             OFF\n')
@@ -155,7 +188,10 @@ def writeAlyaSld2D(file, filename, dash_iload, kfl_timei, kfl_coh, nmate, iload,
     stream.write('  SAFETY_FACTOR=        1.0\n') 
     stream.write('  CONVERGENCE_TOLER=    1.0E-4, 1.0E-3\n')
     stream.write('  MAXIMUM_ITERATION=    200\n')  
-    stream.write('  VECTORIZED_ASSEMBLY:  ON\n')
+    if vecto == True:
+        stream.write('  VECTORIZED_ASSEMBLY:  ON\n')
+    else:
+        stream.write('  VECTORIZED_ASSEMBLY:  OFF\n')
     stream.write('END_NUMERICAL_TREATMENT\n')
     stream.write('$-------------------------------------------------------------------\n')
     stream.write('OUTPUT_&_POST_PROCESS\n')
@@ -178,8 +214,15 @@ def writeAlyaSld2D(file, filename, dash_iload, kfl_timei, kfl_coh, nmate, iload,
         stream.write('  POSTPROCESS SRPRO\n')
         stream.write('  POSTPROCESS BVESS\n')
         stream.write('  POSTPROCESS DISPL\n')
-        stream.write('  POSTPROCESS DAMAG\n')
-        stream.write('  POSTPROCESS DCOHE\n')
+        if matModel == 'Melro':
+            stream.write('  POSTPROCESS EQPLA\n')
+            stream.write('  POSTPROCESS DAMAG\n')
+        elif matModel == 'Harli':
+            stream.write('  POSTPROCESS EQPLA\n')
+        elif matModel == 'Nguyen':
+            stream.write('  POSTPROCESS EQPLA\n')
+        if kfl_coh == True:
+            stream.write('  POSTPROCESS DCOHE\n')
     stream.write('  ELEMENT_SET\n')
     stream.write('    EPSXX\n')
     stream.write('    EPSYY\n')
@@ -257,7 +300,7 @@ def writeAlyaSld2D(file, filename, dash_iload, kfl_timei, kfl_coh, nmate, iload,
     stream.close()
 
     
-def writeAlyaSld3D(file, filename, dash_iload, kfl_timei, kfl_coh, nmate, iload, lx, ly, lz, debug,
+def writeAlyaSld3D(file, filename, dash_iload, kfl_coh, nmate, iload, lx, ly, lz, debug,
                    params_solver, params_material, params_job):
     """ Alya caseName.sld.dat file
     """
@@ -265,17 +308,102 @@ def writeAlyaSld3D(file, filename, dash_iload, kfl_timei, kfl_coh, nmate, iload,
         project_name = str(params_job['Project'])
     except:
         project_name = 'Name'
+    try:
+        kfl_timei = str(params_solver['TimeIntegration'])
+    except:
+        kfl_timei = 'Static'
+    try:
+        vecto = str(params_solver['vecto'])
+    except:
+        vecto = False
+    try:
+        matModel = str(params_solver['matModel'])
+    except:
+        matModel = 'Elastic'
         
-    # Get general material properties (mandatory)
+    # Get general material properties (mandatory)    
     rhof  = float(params_material['Fibre']['rhof'])
     E11   = float(params_material['Fibre']['E11'])
     E22   = float(params_material['Fibre']['E22'])
     nu12  = float(params_material['Fibre']['nu12'])
     nu23  = float(params_material['Fibre']['nu23'])
     G12   = float(params_material['Fibre']['G12'])
+
     rhom  = float(params_material['Matrix']['rhom'])
-    E     = float(params_material['Matrix']['E'])
-    nu    = float(params_material['Matrix']['nu'])
+    if matModel == 'Harli':
+        E     = float(params_material['Matrix']['Elastic']['E'])
+        nu    = float(params_material['Matrix']['Elastic']['nu'])
+        sigY0 = float(params_material['Matrix']['Plasticity Harli']['sigY0'])
+        H     = float(params_material['Matrix']['Plasticity Harli']['H'])
+        beta  = float(params_material['Matrix']['Plasticity Harli']['beta'])
+        
+    elif matModel == 'Melro':
+        E     = float(params_material['Matrix']['Elastic']['E'])
+        nu    = float(params_material['Matrix']['Elastic']['nu'])
+        nup = float(params_material['Matrix']['Plasticity Melro']['nup'])
+        XT = float(params_material['Matrix']['Damage Melro']['XT'])
+        XC = float(params_material['Matrix']['Damage Melro']['XC'])
+        Gc = float(params_material['Matrix']['Damage Melro']['Gc'])
+        alpha = float(params_material['Matrix']['Thermal']['alpha'])
+    elif matModel == 'Nguyen':
+        order = int(params_material['Matrix']['Plasticity Nguyen']['order'])
+        K = float(params_material['Matrix']['Plasticity Nguyen']['K'])
+        G = float(params_material['Matrix']['Plasticity Nguyen']['G'])
+        alpha = float(params_material['Matrix']['Plasticity Nguyen']['alpha'])
+        vp = float(params_material['Matrix']['Plasticity Nguyen']['vp'])
+        eta = float(params_material['Matrix']['Plasticity Nguyen']['eta'])
+        p = float(params_material['Matrix']['Plasticity Nguyen']['p'])
+        sigc0 = float(params_material['Matrix']['Plasticity Nguyen']['sigc0'])
+        c0 = float(params_material['Matrix']['Plasticity Nguyen']['c0'])
+        Hc0 = float(params_material['Matrix']['Plasticity Nguyen']['Hc0'])
+        hc = float(params_material['Matrix']['Plasticity Nguyen']['hc'])
+        sigt0 = float(params_material['Matrix']['Plasticity Nguyen']['sigt0'])
+        t0 = float(params_material['Matrix']['Plasticity Nguyen']['t0'])
+        Ht0 = float(params_material['Matrix']['Plasticity Nguyen']['Ht0'])
+        ht = float(params_material['Matrix']['Plasticity Nguyen']['ht'])
+        hb0 = float(params_material['Matrix']['Plasticity Nguyen']['hb0'])
+        hb1 = float(params_material['Matrix']['Plasticity Nguyen']['hb1'])
+        hb2 = float(params_material['Matrix']['Plasticity Nguyen']['hb2'])
+        K1 = float(params_material['Matrix']['Plasticity Nguyen']['K1'])
+        K2 = float(params_material['Matrix']['Plasticity Nguyen']['K2'])
+        K3 = float(params_material['Matrix']['Plasticity Nguyen']['K3'])
+        K4 = float(params_material['Matrix']['Plasticity Nguyen']['K4'])
+        K5 = float(params_material['Matrix']['Plasticity Nguyen']['K5'])
+        K6 = float(params_material['Matrix']['Plasticity Nguyen']['K6'])
+        K7 = float(params_material['Matrix']['Plasticity Nguyen']['K7'])
+        K8 = float(params_material['Matrix']['Plasticity Nguyen']['K8'])
+        k1 = float(params_material['Matrix']['Plasticity Nguyen']['k1'])
+        k2 = float(params_material['Matrix']['Plasticity Nguyen']['k2'])
+        k3 = float(params_material['Matrix']['Plasticity Nguyen']['k3'])
+        k4 = float(params_material['Matrix']['Plasticity Nguyen']['k4'])
+        k5 = float(params_material['Matrix']['Plasticity Nguyen']['k5'])
+        k6 = float(params_material['Matrix']['Plasticity Nguyen']['k6'])
+        k7 = float(params_material['Matrix']['Plasticity Nguyen']['k7'])
+        k8 = float(params_material['Matrix']['Plasticity Nguyen']['k8'])
+        G1 = float(params_material['Matrix']['Plasticity Nguyen']['K1'])
+        G2 = float(params_material['Matrix']['Plasticity Nguyen']['K2'])
+        G3 = float(params_material['Matrix']['Plasticity Nguyen']['K3'])
+        G4 = float(params_material['Matrix']['Plasticity Nguyen']['K4'])
+        G5 = float(params_material['Matrix']['Plasticity Nguyen']['K5'])
+        G6 = float(params_material['Matrix']['Plasticity Nguyen']['K6'])
+        G7 = float(params_material['Matrix']['Plasticity Nguyen']['K7'])
+        G8 = float(params_material['Matrix']['Plasticity Nguyen']['K8'])
+        g1 = float(params_material['Matrix']['Plasticity Nguyen']['g1'])
+        g2 = float(params_material['Matrix']['Plasticity Nguyen']['g2'])
+        g3 = float(params_material['Matrix']['Plasticity Nguyen']['g3'])
+        g4 = float(params_material['Matrix']['Plasticity Nguyen']['g4'])
+        g5 = float(params_material['Matrix']['Plasticity Nguyen']['g5'])
+        g6 = float(params_material['Matrix']['Plasticity Nguyen']['g6'])
+        g7 = float(params_material['Matrix']['Plasticity Nguyen']['g7'])
+        g8 = float(params_material['Matrix']['Plasticity Nguyen']['g8'])
+    else:
+        try:
+            E     = float(params_material['Matrix']['E'])
+            nu    = float(params_material['Matrix']['nu'])
+        except:
+            E     = float(params_material['Matrix']['Elastic']['E'])
+            nu    = float(params_material['Matrix']['Elastic']['nu'])
+            
     # Voids (optional)
     try:
         rhov  = float(params_material['Void']['rhov'])
@@ -377,7 +505,7 @@ def writeAlyaSld3D(file, filename, dash_iload, kfl_timei, kfl_coh, nmate, iload,
     stream.write('$-------------------------------------------------------------------\n')
     stream.write('PHYSICAL_PROBLEM\n')
     stream.write('  PROBLEM_DEFINITION\n')
-    if kfl_timei == 'STATIC':
+    if kfl_timei == 'Static':
         stream.write('    TEMPORAL_DERIVATIVES: STATIC\n')
     else:
         stream.write('    TEMPORAL_DERIVATIVES: DYNAMIC\n')
@@ -390,8 +518,25 @@ def writeAlyaSld3D(file, filename, dash_iload, kfl_timei, kfl_coh, nmate, iload,
     stream.write('  PROPERTIES\n')
     stream.write('    MATERIAL          = 1\n')
     stream.write(f'    DENSITY           = {rhom:1.4e}\n' )
-    stream.write('    CONSTITUTIVE_MODEL: ISOTROPIC \\ \n')
-    stream.write(f'      {E:1.4e} {nu:1.4f}\n')
+    if matModel == 'Elastic':
+        stream.write('    CONSTITUTIVE_MODEL: ISOTROPIC \\ \n')
+        stream.write(f'      {E:1.4e} {nu:1.4f}\n')
+    elif matModel == 'Harli':
+        stream.write('    CONSTITUTIVE_MODEL: HARLI \\ \n')
+        stream.write(f'      {E:1.4e} {nu:1.4f} {sigY0:1.4e} {H:1.4f} {beta:1.4f}\n')
+    elif matModel == 'Melro':
+        stream.write('    CONSTITUTIVE_MODEL: MELRO AREFI \\ \n')
+        stream.write(f'      {E:1.4e} {nu:1.4f} {alpha:1.4e} {nup:1.4f} {XT:1.4f} {XC:1.4f} {Gc:1.4f}\n')
+    elif matModel == 'Nguyen':
+        stream.write('    CONSTITUTIVE_MODEL: NGUYEN \\ \n')
+        stream.write(f'      {order:d} {K:1.4f} {G:1.4f} {alpha:1.4f} {alpha:1.4f} {eta:1.4f} {p:1.4f} \\ \n')
+        stream.write(f'      {sigc0:1.4f} {c0:1.4f} {Hc0:1.4f} {hc:1.4f} \\ \n')
+        stream.write(f'      {sigt0:1.4f} {t0:1.4f} {Ht0:1.4f} {ht:1.4f} \\ \n')
+        stream.write(f'      {hb0:1.4f} {hb1:1.4f} {hb2:1.4f} \\ \n')
+        stream.write(f'      {K1:1.4f} {K2:1.4f} {K3:1.4f} {K4:1.4f} {K5:1.4f} {K6:1.4f} {K7:1.4f} {K8:1.4f} \\ \n')
+        stream.write(f'      {k1:1.4f} {k2:1.4f} {k3:1.4f} {k4:1.4f} {k5:1.4f} {k6:1.4f} {k7:1.4f} {k8:1.4f} \\ \n')
+        stream.write(f'      {G1:1.4f} {G2:1.4f} {G3:1.4f} {G4:1.4f} {G5:1.4f} {G6:1.4f} {G7:1.4f} {G8:1.4f} \\ \n')
+        stream.write(f'      {g1:1.4f} {g2:1.4f} {g3:1.4f} {g4:1.4f} {g5:1.4f} {g6:1.4f} {g7:1.4f} {g8:1.4f}\n')
     stream.write('    MATERIAL          = 2\n')
     stream.write(f'    DENSITY           = {rhof:1.4e}\n' )
     stream.write('    CONSTITUTIVE_MODEL: ORTHOTROPIC \\ \n')
@@ -407,7 +552,7 @@ def writeAlyaSld3D(file, filename, dash_iload, kfl_timei, kfl_coh, nmate, iload,
     if kfl_coh == True:
         stream.write(f'    MATERIAL          = {nmate}\n')
         stream.write(f'    DENSITY           = {rhoc:1.4e} {Kp:1.1e}\n')
-        stream.write('    COHESIVE_MODEL: TURON, CURRENT \\ \n')
+        stream.write('    COHESIVE_MODEL: TURON, CURRENT, ANALYTICAL \\ \n')
         stream.write(f'      {GIc:1.4f} {GIIc:1.4f} {tauI:1.4f} {tauII:1.4f} {etaBK:1.4f} {Kp:1.1e} {0.0:1.4f} {0.0:1.4f} {0.001:1.4f}\n')
     stream.write('  END_PROPERTIES\n')
     stream.write('  PARAMETERS\n')
@@ -417,11 +562,14 @@ def writeAlyaSld3D(file, filename, dash_iload, kfl_timei, kfl_coh, nmate, iload,
     stream.write('$-------------------------------------------------------------------\n')
     stream.write('NUMERICAL_TREATMENT\n')
     stream.write('  TIME_TREATMENT:       IMPLICIT\n')
-    stream.write('  TIME_INTEGRATION:     NEWMARK, DAMPED\n')
+    if kfl_timei == 'Dynamic':
+        stream.write('  TIME_INTEGRATION:     NEWMARK, DAMPED\n')
+    else:
+        stream.write('  TIME_INTEGRATION:     NEWMARK\n')
     stream.write('  STEADY_STATE:         OFF\n')
     stream.write('  ALGEBRAIC_SOLVER\n')
-    if kfl_coh == True:
-        stream.write('    SOLVER:             GMRES, KRYLOV= 200\n')
+    if kfl_coh == True or matModel == 'Melro' or matModel == 'Nguyen':
+        stream.write('    SOLVER:             GMRES, KRYLOV= 300\n')
     else:
         stream.write('    SOLVER:             CG\n')
     stream.write('    CONVERGENCE:        ITERATIONS= 10000, TOLERANCE= 1.0E-5\n')
@@ -434,8 +582,11 @@ def writeAlyaSld3D(file, filename, dash_iload, kfl_timei, kfl_coh, nmate, iload,
     stream.write('  RESIDUAL:             STANDARD\n') 
     stream.write('  SAFETY_FACTOR=        1.0\n') 
     stream.write('  CONVERGENCE_TOLER=    1.0E-3, 1.0E-2\n')
-    stream.write('  MAXIMUM_ITERATION=    20\n')  
-    stream.write('  VECTORIZED_ASSEMBLY:  ON\n')
+    stream.write('  MAXIMUM_ITERATION=    50\n')
+    if vecto == True:
+        stream.write('  VECTORIZED_ASSEMBLY:  ON\n')
+    else:
+        stream.write('  VECTORIZED_ASSEMBLY:  OFF\n')
     stream.write('END_NUMERICAL_TREATMENT\n')
     stream.write('$-------------------------------------------------------------------\n')
     stream.write('OUTPUT_&_POST_PROCESS\n')
@@ -459,8 +610,15 @@ def writeAlyaSld3D(file, filename, dash_iload, kfl_timei, kfl_coh, nmate, iload,
         stream.write('  POSTPROCESS PELTY\n')
         stream.write('  POSTPROCESS BVESS\n')
         stream.write('  POSTPROCESS DISPL\n')
-        stream.write('$  POSTPROCESS DAMAG\n')
-        stream.write('$  POSTPROCESS DCOHE\n')
+        if matModel == 'Melro':
+            stream.write('  POSTPROCESS EQPLA\n')
+            stream.write('  POSTPROCESS DAMAG\n')
+        elif matModel == 'Harli':
+            stream.write('  POSTPROCESS EQPLA\n')
+        elif matModel == 'Nguyen':
+            stream.write('  POSTPROCESS EQPLA\n')
+        if kfl_coh == True:
+            stream.write('  POSTPROCESS DCOHE\n')
     stream.write('  ELEMENT_SET\n')
     stream.write('    EPSXX\n')
     stream.write('    EPSYY\n')

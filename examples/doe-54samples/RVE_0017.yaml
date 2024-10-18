@@ -1,0 +1,44 @@
+General:
+  JobName: RVE_0017
+  output_path: experiments
+Material:
+  Cohesive:
+    GIIc: 0.828
+    GIc: 0.308
+    Kp: 100000.0
+    etaBK: 1.75
+    rhoc: 1.3e-09
+    tauI: 19.0
+    tauII: 31.2
+  Fibre:
+    E11: 203466.797
+    E22: 833.984
+    G12: 12.549
+    nu12: 0.065
+    nu23: 0.216
+    rhof: 7.8e-09
+  Matrix:
+    E: 321777.344
+    nu: 0.237
+    rhom: 7.8e-09
+RVE_mesher:
+  c: 0.001
+  cohes: false
+  domain: 3D
+  gmsh2alya_path: /Users/gguillam/BSC/alya/master/Utils/user/gmsh2alya.pl
+  gmshBinFile_path: gmsh
+  h: 0.0002
+  nOfLevels: 5
+RVE_solver:
+  debug: false
+  eps: 1.0e-05
+  listloads:
+  - '11'
+  - '22'
+  - '33'
+  - '23'
+  - '13'
+  - '12'
+  nlgeom: false
+  tf: 1.0
+  tinc: 1.0

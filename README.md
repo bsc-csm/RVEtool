@@ -78,8 +78,9 @@ This is an example of the YAML configuration file for the RVEtool preferences:
 ```yaml
 
 ###############################################################################
-# RVE Tool General preferences
+# RVETool - General preferences
 ###############################################################################
+
 General:
     JobName: string              # Job name
     output_path: string          # Output directory path
@@ -93,37 +94,52 @@ General:
 ###############################################################################
 # Material properties
 ###############################################################################
+
 Material:
     Fibre:
-        rhof: float              # Fibre density (not used)
-        E11: float               # Longitudinal elastic modulus (not used)
-        E22: float               # Transverse elastic modulus
+        rhof: float              # Fibre density
+        E11: float               # Longitudinal Young elastic modulus 
+        E22: float               # Transverse Young elastic modulus
         nu12: float              # Poisson's ratio in 1-2 plane   
-        nu23: float              # Poisson's ratio in 2-3 plane (not used)
-        G12: float               # Shear modulus (not used)
+        nu23: float              # Poisson's ratio in 2-3 plane 
+        G12: float               # Shear modulus 
     Matrix:
-        rhom: float              # Matrix density (not used)
-        E: float                 # Matrix elastic modulus
-        nu: float                # Matrix Poisson's ratio
+        rhom: float              # Matrix density
+        Elastic:
+           E: float              # Matrix Young modulus
+           nu: float             # Matrix Poisson's ratio
+        Thermal:
+           alpha: float          # Matrix expansion coefficient
+        Plasticity Harli:
+           sigY0: float          # Yielding stress
+           H: float              # Isotropic Hardening Modulus
+           beta: float           # Hardening ratio (0.0: Isotropic hardening, 1.0: Kinematic hardening)
+        Plasticity Melro:
+           nup: float            # Plasticity Poisson's ratio 
+        Damage Melro:
+           YT: float             # Matrix strength in tension
+           YC: float             # Matrix strength in compression
+           Gc: float             # Matrix fracture energy
     Void:
-        rhov: float              # Void density (not used)
-        E11v: float              # Void longitudinal modulus (not used)
-        E22v: float              # Void transverse modulus (not used)
-        nu12v: float             # Void Poisson's ratio in 1-2 plane (not used)
-        nu23v: float             # Void Poisson's ratio in 2-3 plane (not used)
-        G12v: float              # Void shear modulus (not used)
+        rhov: float              # Void density 
+        E11v: float              # Void longitudinal modulus 
+        E22v: float              # Void transverse modulus 
+        nu12v: float             # Void Poisson's ratio in 1-2 plane 
+        nu23v: float             # Void Poisson's ratio in 2-3 plane 
+        G12v: float              # Void shear modulus 
     Cohesive: 
-        rhoc: float              # Cohesive density (not used)
-        GIc: float               # Fracture toughness mode I (not used)
-        GIIc: float              # Fracture toughness mode II (not used)
-        tauI: float              # Mode I cohesive strength (not used)
-        tauII: float             # Mode II cohesive strength (not used)
-        etaBK: float             # BK law exponent (not used)
-        Kp: float                # Penalty stiffness (not used)
+        rhoc: float              # Cohesive density 
+        GIc: float               # Fracture toughness mode I 
+        GIIc: float              # Fracture toughness mode II 
+        tauI: float              # Mode I cohesive strength 
+        tauII: float             # Mode II cohesive strength 
+        etaBK: float             # BK law exponent 
+        Kp: float                # Penalty stiffness 
 
 ###############################################################################
 # RVE Generator preferences 
 ###############################################################################
+
 RVE_gen:
     R_fibre: float               # Fibre average radius [mm]
     R_fibre_STDEV: float         # Standard deviation for fibres [mm]
@@ -164,6 +180,7 @@ RVE_gen:
 ###############################################################################
 # RVE Mesher preferences 
 ###############################################################################
+
 RVE_mesher:
     gmshBinFile_path: string     # Path to `gmsh` binary
     gmsh2alya_path: string       # Path to `gmsh2alya` script
@@ -176,12 +193,15 @@ RVE_mesher:
 ###############################################################################
 # RVE Solver preferences 
 ###############################################################################
+
 RVE_solver:
-    nlgeom: boolean              # Enable/disable nonlinear geometry
-    listloads: list[string]      # List of loads to apply: "11", "22", "33", "23", "13", "12" (material system) or "XX", "YY", "ZZ", "YZ", "XZ", "XY"  (global system).
     debug: boolean               # Enable/disable debugging
+    listloads: list[string]      # List of loads to apply: "11", "22", "33", "23", "13", "12" (material system) or "XX", "YY", "ZZ", "YZ", "XZ", "XY"  (global system).
+    nlgeom: boolean              # Enable/disable nonlinear geometry
+    BCtype: string               # Boundary condition type ("Periodic", "Linear", "Dirichlet" or "Random")
+    TimeIntegration: string      # Time integration scheme ("Static" or "Dynamic")
+    matModel: string             # Constitutive model for the matrix ("Elastic", "Hardening", "Melro", "Nguyen" )
     eps: float                   # Far-field strain
-    BCtype: string               # Boundary condition type ('Periodic', 'Linear', 'Manual' or 'Random')
     tf: float                    # Final time of simulation
     tinc: float                  # Time increment for simulation (time step size)
 ```

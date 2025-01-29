@@ -1,4 +1,6 @@
-# Pre-requisites
+# How to Install RVEtool
+
+## Pre-requisites
 
 *Step 1:* Install Python3.0
 - Download [Python](https://www.python.org).
@@ -16,16 +18,16 @@ python -m pip install -r requirements.txt
 export PATH=`gmsh_path:$PATH
 ```
 
-# Download
+## Download RVEtool
 
 To download or clone RVEtool you can do it from the website of the repository or through the command line:
 
 Using ssh:
 ```
-git clone git@gitlab.uliege.be:didearot/didearotPrivate/wp4/rvetool.git
+git clone git@gitlab.uliege.be/csm/rvetool.git
 ```
 
 Using https:
 ```
-git clone https://gitlab.uliege.be/didearot/didearotPrivate/wp4/rvetool.git
+git clone https://gitlab.uliege.be/csm/rvetool.git
 ```

@@ -3,11 +3,15 @@
   <img src="img/BSC-white.svg" align="center" alt="RVEtool" height="80px">
 </div>
 
-# RVEtool
-
-## Description
+# What is RVEtool?
 
 RVEtool is a high-performance modeling package that integrates various tools for meshing and performing finite element analysis (FEA) on micromechanical unit-cells from fiber-reinforced materials. Its primary finite element solver for high-fidelity structural mechanics simulations is Alya multiphysics, designed for large-scale, high-performance computing. Additionally, RVEtool is optimized for generating large-scale synthetic datasets, facilitating the deployment of advanced Artificial Intelligence (AI) models and enabling Uncertainty Quantification Analysis (UQA) when used with the PyCOMPSs parallel computing framework.
+
+
+## How to Use RVEtool
+
+* [How to Install RVEtool](HOWTOINSTALL.md)
+* [How to Run RVEtool](HOWTORUN.md)
 
 ## Synthetic data generation
 

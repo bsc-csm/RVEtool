@@ -132,6 +132,6 @@ RVE_solver:
   BCtype: 'Periodic'
   TimeIntegration: 'Dynamic'
   matModel: 'Nguyen'        # Elastic, Harli, Melro or Nguyen
-  eps: 1.0e-03
+  eps: 1.0e-02
   tf: 1.0
-  tinc: 0.1
+  tinc: 0.01

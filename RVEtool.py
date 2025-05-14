@@ -4,9 +4,8 @@ import shutil
 import argparse
 try:
     from RVE_gen.rve_generator import RVEgen
-except:
+except Exception:
     print('Reading from existing files ...')
-    pass
 from RVE_mesher.src import RVEmsh
 from RVE_solver.src import RVEsol
 import numpy as num

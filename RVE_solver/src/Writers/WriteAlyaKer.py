@@ -133,7 +133,7 @@ def writeAlyaKer(file, lx, ly, iload, params_mesher, params_solver):
                 stream.write('      TIME_SHAPE: LINEAR\n')
                 stream.write('      SHAPE_DEFINITION\n')
                 stream.write('        2\n')
-                stream.write('        0.0  0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0\n')
+                stream.write('        0.0  0.0 0.0 0.0  0.0 0.0 0.0  0.0 0.0 0.0\n')
                 stream.write(f'        {tf:1.2f}  0.0 0.0 {eps:1.5e}  0.0 0.0 0.0  {eps:1.5e} 0.0 0.0\n')
                 stream.write('      END_SHAPE_DEFINITION\n')
                 stream.write('    END_FUNCTIONS\n')

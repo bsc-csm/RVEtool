@@ -110,7 +110,7 @@ RVE_mesher:
   c: 0.001
   cohes: false
   domain: 3D
-  gmsh2alya_path: /home/aortega/bsc/alya/master/Utils/user/gmsh2alya.pl
+  gmsh2alya_path: /Users/gguillam/BSC/alya/master/Utils/user/gmsh2alya.pl
   gmshBinFile_path: gmsh
   h: 0.0002
   nOfLevels: 5

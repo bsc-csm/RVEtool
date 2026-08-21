@@ -1,6 +1,6 @@
 <div align="center">
   <img src="img/RVEtool-Logo.png" align="center" alt="RVEtool" height="85px">
-  <img src="img/logo-RVEtool.svg" align="center" alt="RVEtool" height="85px">
+  <img src="img/logo-RVEtool.svg" align="center" alt="RVEtool" height="40px">
   <img src="img/BSC-white.svg" align="center" alt="RVEtool" height="80px">
 </div>
 

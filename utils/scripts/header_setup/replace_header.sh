@@ -41,7 +41,10 @@ year_re='[[:digit:]]{2,}'
 date_re="${year_re}(([[:blank:]]*(-|,)[[:blank:]]*|[[:blank:]]+)${year_re})*"
 placeholder='Copyright 2022-2026 Barcelona Supercomputing Center (www.bsc.es)'
 
-mapfile -t cpyrghts < <(
+cpyrghts=()
+while IFS= read -r cpyrght; do
+  cpyrghts+=("$cpyrght")
+done < <(
   awk -f "$SCRIPT_DIR/extract_header_$lang.awk" "$file" |
     grep -Eio "${cpyrght_re}[[:blank:]]+${date_re}[[:blank:]]+.*" || true
 )

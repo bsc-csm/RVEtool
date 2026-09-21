@@ -5,7 +5,7 @@
 # SCRIPT CONSTANTS
 #
 SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
-INSPECTED_DIRS="RVE_mesher RVE_solver utils/prep"
+INSPECTED_DIRS="RVE_mesher/ RVE_solver/ utils/prep"
 
 #
 # HELPER METHODS
@@ -16,7 +16,8 @@ change_headers() {
   ####find . -name "*.sh" -exec "${SCRIPT_DIR}/replace_header.sh" {} bash \;
 
   # Add python headers
-  find . -name "*.py" -exec "${SCRIPT_DIR}/replace_header.sh" {} python \;
+  ##find . -name "*.py" -exec "${SCRIPT_DIR}/replace_header.sh" {} python \;
+  find . -type f -name "*.py" -print -exec "${SCRIPT_DIR}/replace_header.sh" {} python \;
 }
 
 

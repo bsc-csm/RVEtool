@@ -6,6 +6,7 @@ from RVE_mesher.src.GmshMesher.GmshMesher import gmshMesher
 
 from RVE_mesher.src.Readers.GmshReader import readMesh
 from RVE_mesher.src.Readers.BoundaryConditionReader import readBoundaryCondition
+from RVE_mesher.src.Readers.AlyaMatReader import readAlyaMat
 
 from RVE_mesher.src.Writers.GmshWriter import writeMesh
 from RVE_mesher.src.Writers.Gmsh3dWriter import gmsh3DWriter
@@ -13,7 +14,8 @@ from RVE_mesher.src.Writers.WriteAlyaElementType import writeElementType
 from RVE_mesher.src.Writers.WriteAlyaElementLocalDirections import writeElementLocalDirections
 from RVE_mesher.src.Writers.WriteAlyaBoundaryCondition import writeBoundaryCondition
 from RVE_mesher.src.Writers.WriteAlyaPeriodicConditions import writePeriodicConditions
-from RVE_mesher.src.Writers.WriteAlyaSet import writeAlyaSet
+from RVE_mesher.src.Writers.WriteAlyaMat import rewriteAlyaMat
+from RVE_mesher.src.Writers.WriteAlyaSet import writeAlyaSet, writeAlyaSetMat
 
 from RVE_mesher.src.MeshOperations import \
     RemoveOuterElements, \
@@ -122,7 +124,12 @@ def mesher3D(caseName, mesh_output, gen_output, gmshBinFile, gmsh2alya, h, c, nO
 
     writePeriodicConditions(f'{os.path.join(mesh_output, caseName)}.per.dat', pbcs_i)
 
-    writeAlyaSet(f'{os.path.join(mesh_output, caseName)}.set.dat', nOf3dElements)
+    if generateCohesiveElements:
+        matlist = readAlyaMat(f'{os.path.join(mesh_output, caseName)}.mat.dat')
+        rewriteAlyaMat(f'{os.path.join(mesh_output, caseName)}.mat.dat', matlist)
+    
+    #writeAlyaSet(f'{os.path.join(mesh_output, caseName)}.set.dat', nOf3dElements)
+    writeAlyaSetMat(os.path.join(mesh_output, caseName),f'{os.path.join(mesh_output, caseName)}.set.dat',generateCohesiveElements)
 
     verbosityPrint('Done!')
 

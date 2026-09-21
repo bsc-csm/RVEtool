@@ -1,5 +1,31 @@
+#!/usr/bin/env python3
+#
+#  Copyright 2022-2026 Barcelona Supercomputing Center (www.bsc.es)
+#
+# Licensed under the GNU Lesser General Public License, version 3
+# or (at your option) any later version.
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Lesser General Public License as
+# published by the Free Software Foundation.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+# See the GNU Lesser General Public License for more details.
+#
+# You should have received a copy of the GNU Lesser General Public
+# License along with this program. If not, see
+# <https://www.gnu.org/licenses/>.
+#
+# SPDX-License-Identifier: LGPL-3.0-or-later
+#
+from RVE_solver.src.Writers.WriteAlyaBCtype1 import WriteAlyaBCtype1_2d, WriteAlyaBCtype1_3d
+from RVE_solver.src.Writers.WriteAlyaBCtype2 import WriteAlyaBCtype2_2d, WriteAlyaBCtype2_3d
+from RVE_solver.src.Writers.WriteAlyaBCtype3 import WriteAlyaBCtype3_3d
+from RVE_solver.src.Writers.WriteAlyaBCtype4 import WriteAlyaBCtype4_3d
 
-def writeAlyaSld2D(file, filename, dash_iload, kfl_coh, nmate, iload, lx, ly, lz, debug,
+def writeAlyaSld2D(file, filename, dash_iload, kfl_coh, nmate, iload, lx, ly, lz, le, debug,
                    params_solver, params_material, params_job):
     """ Alya caseName.sld.dat file
     """
@@ -9,9 +35,17 @@ def writeAlyaSld2D(file, filename, dash_iload, kfl_coh, nmate, iload, lx, ly, lz
     except:
         project_name = 'Name'
     try:
-        kfl_timei = str(params_solver['TimeIntegration'])
+        scheme = str(params_solver['TimeIntegration']['scheme'])
     except:
-        kfl_timei = 'Static'
+        scheme = 'Implicit'
+    try:
+        analysis = str(params_solver['TimeIntegration']['analysis'])
+    except:
+        analysis = 'Static'
+    try:
+        mscaling = float(params_solver['TimeIntegration']['mscaling'])
+    except:
+        mscaling = 1.0
     try:
         vecto = str(params_solver['vecto'])
     except:
@@ -32,6 +66,25 @@ def writeAlyaSld2D(file, filename, dash_iload, kfl_coh, nmate, iload, lx, ly, lz
         sigY0 = float(params_material['Matrix']['Plasticity Harli']['sigY0'])
         H     = float(params_material['Matrix']['Plasticity Harli']['H'])
         beta  = float(params_material['Matrix']['Plasticity Harli']['beta'])
+    elif matModel == 'Melro':
+        E     = float(params_material['Matrix']['Elastic']['E'])
+        nu    = float(params_material['Matrix']['Elastic']['nu'])
+        nup = float(params_material['Matrix']['Plasticity Melro']['nup'])
+        YT = float(params_material['Matrix']['Damage Melro']['YT'])
+        YC = float(params_material['Matrix']['Damage Melro']['YC'])
+        Gc = float(params_material['Matrix']['Damage Melro']['Gc'])
+        try:
+            alpha = float(params_material['Matrix']['Thermal']['alpha'])
+        except:
+            alpha = 5.2e-05
+        try:
+            eta_visco = float(params_material['Matrix']['Damage Melro']['eta_visco'])
+        except:
+            eta_visco = 0
+        try:
+            dmax = float(params_material['Matrix']['Damage Melro']['dmax'])
+        except:
+            dmax = 0.9999
     else:
         try:
             E     = float(params_material['Matrix']['E'])
@@ -40,15 +93,8 @@ def writeAlyaSld2D(file, filename, dash_iload, kfl_coh, nmate, iload, lx, ly, lz
             E     = float(params_material['Matrix']['Elastic']['E'])
             nu    = float(params_material['Matrix']['Elastic']['nu'])
             
-    # Voids (optional)
+    # Cohesives (optional)
     try:
-        rhov  = float(params_material['Void']['rhov'])
-        E22v  = float(params_material['Void']['E22v'])
-        nu12v = float(params_material['Void']['nu12v'])
-    except:
-        rhov, E22v, nu12v = 0.0, 0.0, 0.0
-    try:
-        # Cohesive (optional)
         rhoc  = float(params_material['Cohesive']['rhoc'])
         GIc   = float(params_material['Cohesive']['GIc'])
         GIIc  = float(params_material['Cohesive']['GIIc'])
@@ -56,15 +102,56 @@ def writeAlyaSld2D(file, filename, dash_iload, kfl_coh, nmate, iload, lx, ly, lz
         tauII = float(params_material['Cohesive']['tauII'])
         etaBK = float(params_material['Cohesive']['etaBK'])
         Kp    = float(params_material['Cohesive']['Kp'])
+        etaCoh = float(params_material['Cohesive']['etaCoh'])
+        dmaxCoh = float(params_material['Cohesive']['dmaxCoh'])
     except:
-        rhoc, GIc, GIIc, tauI, tauII, etaBK, Kp = 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0
+        rhoc, GIc, GIIc, tauI, tauII, etaBK, Kp, etaCoh, dmaxCoh = 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0
 
     # Get parameters solver
-    nlgeom = bool(params_solver['nlgeom'])
+    try:
+        scheme = str(params_solver['TimeIntegration']['scheme'])
+    except:
+        scheme = 'Implicit'
+    try:
+        analysis = str(params_solver['TimeIntegration']['analysis'])
+    except:
+        analysis = 'Static'
+    try:
+        mscaling = float(params_solver['TimeIntegration']['mscaling'])
+    except:
+        mscaling = 1.0
+    try:
+        vecto = bool(params_solver['vecto'])
+    except:
+        vecto = False
     try:
         BCtype = str(params_solver['BCtype'])
     except:
         BCtype = 'Periodic'
+    try:
+        nlgeom = bool(params_solver['nlgeom'])
+    except:
+         nlgeom = True
+    try:
+        moderateDissipation = bool(params_solver['TimeIntegration']['moderateDissipation'])
+    except:
+        moderateDissipation = False
+    try:
+        kfl_dama = bool(params_solver['kfl_dama'])
+    except:
+        kfl_dama = False
+    try:
+        tolOuterDispl = float(params_solver['TimeIntegration']['tolOuterDispl'])
+    except:
+        tolOuterDispl = 1.0e-2
+    try:
+        tolOuterForce = float(params_solver['TimeIntegration']['tolOuterForce'])
+    except:
+        tolOuterForce = 5.0e-3
+    try:
+        nMaxOuter = int(params_solver['TimeIntegration']['nMaxOuter'])
+    except:
+        nMaxOuter = 20
         
     stream = open(file, 'w')
 
@@ -117,6 +204,8 @@ def writeAlyaSld2D(file, filename, dash_iload, kfl_coh, nmate, iload, lx, ly, lz
     stream.write('$     ...\n')
     stream.write('$    CODE N: COHESIVE (OPTIONAL)\n')
     stream.write('$\n')
+    stream.write(f'$   le= {le:1.5f}\n')
+    stream.write('$\n')
     stream.write('$ Units:     SI (-)\n')
     stream.write('$\n')
     stream.write(f'$ Reference: {project_name:s} project\n')
@@ -124,7 +213,7 @@ def writeAlyaSld2D(file, filename, dash_iload, kfl_coh, nmate, iload, lx, ly, lz
     stream.write('$-------------------------------------------------------------------\n')
     stream.write('PHYSICAL_PROBLEM\n')
     stream.write('  PROBLEM_DEFINITION\n')
-    if kfl_timei == 'Static':
+    if analysis == 'Static':
         stream.write('    TEMPORAL_DERIVATIVES: STATIC\n')
     else:
         stream.write('    TEMPORAL_DERIVATIVES: DYNAMIC\n')
@@ -145,53 +234,78 @@ def writeAlyaSld2D(file, filename, dash_iload, kfl_coh, nmate, iload, lx, ly, lz
     elif matModel == 'Harli':
         stream.write('    CONSTITUTIVE_MODEL: HARLI \\ \n')
         stream.write(f'      {E:1.4e} {nu:1.4f} {sigY0:1.4e} {H:1.4f} {beta:1.4f}\n')
+    elif matModel == 'Melro':
+        stream.write('    CONSTITUTIVE_MODEL: MELRO, CLASSICAL \\ \n')
+        stream.write(f'      {E:1.4e} {nu:1.4f} {alpha:1.4e} {nup:1.4f} {YT:1.4f} {YC:1.4f} {Gc:1.4f} {eta_visco:1.1e} {dmax:1.4f} {1} {1.0e-3:1.1e} {100}\n')
     stream.write('    MATERIAL          = 2\n')
     stream.write(f'    DENSITY           = {rhof:1.4e}\n' )
     stream.write('    CONSTITUTIVE_MODEL: ISOTROPIC \\ \n')
     stream.write(f'      {E22:1.4e} {nu12:1.4f}\n')
-    nmate_aux = nmate
-    if kfl_coh == True:
-        nmate_aux = nmate_aux - 1
-    for imate in range(nmate_aux-2):
-        stream.write(f'    MATERIAL          = {imate+3}\n')
-        stream.write(f'    DENSITY           = {rhov:1.4e}\n' )
-        stream.write('    CONSTITUTIVE_MODEL: ISOTROPIC \\ \n')
-        stream.write(f'      {E22v:1.4e} {nu12v:1.4f}\n')
     if kfl_coh == True:
         stream.write(f'    MATERIAL          = {nmate}\n')
         stream.write(f'    DENSITY           = {rhoc:1.4e} {Kp:1.1e}\n')
-        stream.write('    COHESIVE_MODEL: TURON, CURRENT \\ \n')
-        stream.write(f'      {GIc:1.4f} {GIIc:1.4f} {tauI:1.4f} {tauI:1.4f} {etaBK:1.4f} {Kp:1.1e} {0.0:1.4f} {0.0:1.4f} {0.001:1.4f}\n')
+        if scheme == 'Explicit':
+            stream.write('    COHESIVE_MODEL: TURON, ORIGINAL \\ \n')
+        else:
+            stream.write('    COHESIVE_MODEL: TURON, ORIGINAL, ANALYTICAL \\ \n')
+        stream.write(f'      {GIc:1.5f} {GIIc:1.5f} {tauI:1.5f} {Kp:1.2e} {etaBK:1.3f} {etaCoh:1.3e} {0.0:1.4f} {dmaxCoh:1.6f} {0.0:1.1f} {1.0:1.1f}\n')
     stream.write('  END_PROPERTIES\n')
     stream.write('END_PHYSICAL_PROBLEM\n')
     stream.write('$-------------------------------------------------------------------\n')
     stream.write('NUMERICAL_TREATMENT\n')
-    stream.write('  TIME_TREATMENT:       IMPLICIT\n')
-    if kfl_timei == 'Static':
-        stream.write('  TIME_INTEGRATION:     NEWMARK\n')
+    if scheme == 'Implicit':
+        stream.write('  TIME_TREATMENT:       IMPLICIT\n')
+        if analysis == 'Dynamic':
+            if moderateDissipation == True:
+                stream.write('  TIME_INTEGRATION:     NEWMARK, NEWALPHA= 0.0, NEWBETA = 0.444, NEWGAMMA= 0.833\n')
+            else:
+                stream.write('  TIME_INTEGRATION:     NEWMARK, DAMPED\n')
+        else:
+            stream.write('  TIME_INTEGRATION:     NEWMARK\n')
+        stream.write('  STEADY_STATE:         OFF\n')
+        stream.write('  ALGEBRAIC_SOLVER\n')
+        if kfl_coh == True or matModel == 'Melro' or matModel == 'Nguyen':
+            stream.write('    SOLVER:             GMRES, KRYLOV= 200\n')
+        else:
+            stream.write('    SOLVER:             CG\n')
+        stream.write('    CONVERGENCE:        ITERATIONS= 5000, TOLERANCE= 1.0E-6, ADAPTATIVE, RATIO= 1.0E-3\n')
+        if BCtype == 'Linear' or BCtype == 'Standard' or BCtype == 'Dirichlet':
+            stream.write('    PRECONDITIONER:     RAS, BLOCK\n')
+        else:
+            if kfl_coh == True or matModel == 'Melro' or matModel == 'Nguyen':
+                stream.write('    PRECONDITIONER:     BLOCK_DIAGONAL\n')
+                stream.write('    COARSE:             ON\n')
+            else:
+                stream.write('    PRECONDITIONER:     DIAGONAL\n')
+                stream.write('    COARSE:             OFF\n')
+        stream.write('    OPTIONS:            ZERO_FIXITY\n')
+        stream.write('    RESIDUAL:           RHS\n')
+        if debug:
+            stream.write('    OUTPUT:             CONVERGENCE\n')
+        stream.write('  END_ALGEBRAIC_SOLVER\n')
+        if kfl_dama == True:
+            stream.write('  TIME_STEP_STRAGEGY:  ADAPTATIVE\n')
+            stream.write('  DT_MIN= 1.0e-8\n')
+            stream.write('  DT_MAX= 0.5\n')
+            stream.write('  N_INN_TARGET= 15\n')
+            stream.write('  ALPHA_INCREASE= 1.5\n')
+        stream.write('  RESIDUAL:            STANDARD\n') 
+        stream.write('  SAFETY_FACTOR=       1.0\n') 
+        stream.write(f'  CONVERGENCE_TOLER=   {tolOuterDispl:1.4e}, {tolOuterForce:1.4e}\n')
+        stream.write(f'  MAXIMUM_ITERATION=   {nMaxOuter}\n')
+        stream.write('  ELMAT:               SYMMETRIC\n')
     else:
-        stream.write('  TIME_INTEGRATION:     NEWMARK, DAMPED\n')
-    stream.write('  STEADY_STATE:         OFF\n')
-    stream.write('  ALGEBRAIC_SOLVER\n')
-    if kfl_coh == True:
-        stream.write('    SOLVER:             GMRES, KRYLOV= 500\n')
-    else:
-        stream.write('    SOLVER:             CG\n')
-    stream.write('    CONVERGENCE:        ITERATIONS= 3000, TOLERANCE= 1.0E-6\n')
-    stream.write('    PRECONDITIONER:     DIAGONAL\n')
-    stream.write('    COARSE:             OFF\n')
-    stream.write('    OPTIONS:            ZERO_FIXITY\n')
-    if debug:
-        stream.write('    OUTPUT:             CONVERGENCE\n')
-    stream.write('  END_ALGEBRAIC_SOLVER\n')
-    stream.write('  RESIDUAL:             STANDARD\n') 
-    stream.write('  SAFETY_FACTOR=        1.0\n') 
-    stream.write('  CONVERGENCE_TOLER=    1.0E-4, 1.0E-3\n')
-    stream.write('  MAXIMUM_ITERATION=    200\n')  
+        stream.write('  TIME_TREATMENT:      EXPLICIT\n')
+        stream.write('  TIME_INTEGRATION:    TCHAMWA_WIELGOSZ, PHITW= 1.033\n')
+        stream.write('  STEADY_STATE:        OFF\n')
+        stream.write(f'  MASS_SCALING=        {mscaling:1.4e}\n')      
+        stream.write('  SAFETY_FACTOR=       0.9\n')
+        stream.write('  ELEMENT_LENGTH:      VOLUME\n')
+        stream.write('  TIME_STEP_STRAGEGY:  MIN_LENGTH, UPDATED\n')
     if vecto == True:
-        stream.write('  VECTORIZED_ASSEMBLY:  ON\n')
+        stream.write('  VECTORIZED_ASSEMBLY: ON\n')
     else:
-        stream.write('  VECTORIZED_ASSEMBLY:  OFF\n')
+        stream.write('  VECTORIZED_ASSEMBLY: OFF\n')
     stream.write('END_NUMERICAL_TREATMENT\n')
     stream.write('$-------------------------------------------------------------------\n')
     stream.write('OUTPUT_&_POST_PROCESS\n')
@@ -214,15 +328,18 @@ def writeAlyaSld2D(file, filename, dash_iload, kfl_coh, nmate, iload, lx, ly, lz
         stream.write('  POSTPROCESS SRPRO\n')
         stream.write('  POSTPROCESS BVESS\n')
         stream.write('  POSTPROCESS DISPL\n')
-        if matModel == 'Melro':
-            stream.write('  POSTPROCESS EQPLA\n')
-            stream.write('  POSTPROCESS DAMAG\n')
-        elif matModel == 'Harli':
-            stream.write('  POSTPROCESS EQPLA\n')
-        elif matModel == 'Nguyen':
-            stream.write('  POSTPROCESS EQPLA\n')
-        if kfl_coh == True:
-            stream.write('  POSTPROCESS DCOHE\n')
+    else:
+        stream.write('  POSTPROCESS PMATE\n')
+        stream.write('  POSTPROCESS DISPL\n')
+    if matModel == 'Melro':
+        stream.write('  POSTPROCESS EQPLA\n')
+        stream.write('  POSTPROCESS DAMAP\n')
+    elif matModel == 'Harli':
+        stream.write('  POSTPROCESS EQPLA\n')
+    elif matModel == 'Nguyen':
+        stream.write('  POSTPROCESS EQPLA\n')
+    if kfl_coh == True:
+        stream.write('  POSTPROCESS DCOHE\n')
     stream.write('  ELEMENT_SET\n')
     stream.write('    EPSXX\n')
     stream.write('    EPSYY\n')
@@ -230,40 +347,42 @@ def writeAlyaSld2D(file, filename, dash_iload, kfl_coh, nmate, iload, lx, ly, lz
     stream.write('    SIGXX\n')
     stream.write('    SIGYY\n')
     stream.write('    SIGXY\n')
-    stream.write('    DGR11\n')
-    stream.write('    DGR12\n')
-    stream.write('    DGR21\n')
-    stream.write('    DGR22\n')
+    stream.write('$    DGR11\n')
+    stream.write('$    DGR12\n')
+    stream.write('$    DGR21\n')
+    stream.write('$    DGR22\n')
+    if matModel == 'Melro':
+        stream.write('    EQPLA\n')
+        stream.write('    DAMAP\n')
+    if kfl_coh == True:
+        stream.write('    DCOHE\n')
     stream.write('  END_ELEMENT_SET\n')
+    stream.write('  MICROMECHANICS: ON\n')
+    stream.write('     DROP_PERCENTAGE= 10\n')
+    if iload == '22' or iload == 'XX' or iload == '22c' or iload == 'XXc':
+        icom = 1
+    if iload == '33' or iload == 'YY' or iload == '33c' or iload == 'YYc':
+        icom = 2
+    if iload == '12' or iload == '12s' or iload == '12p' or iload == 'XZ':
+        icom = 3
+    stream.write(f'     STRESS={icom}\n')
+    stream.write('  END_MICROMECHANICS\n')
+    stream.write('  MESSAGE_LIVE: OFF\n')
     stream.write('END_OUTPUT_&_POST_PROCESS\n')
     stream.write('$-------------------------------------------------------------------\n')
     stream.write('BOUNDARY_CONDITIONS, TRANSIENT\n')
     if BCtype == 'Periodic':
-        stream.write('  PARAMETERS\n')
-        stream.write('    DISPLACEMENT_GRADIENT: PERIODIC, DISCRETE_FUNCTIONS= DGRAD\n')
-        stream.write('  END_PARAMETERS\n')
-        stream.write('  CODES, NODES\n')
-        stream.write('    1 & 3 11 0.0 0.0, DISCRETE_FUNCTIONS= DGRAD\n')
-        stream.write('    2 & 3 11 0.0 0.0, DISCRETE_FUNCTIONS= DGRAD\n')
-        stream.write('    1 & 4 11 0.0 0.0, DISCRETE_FUNCTIONS= DGRAD\n')
-        stream.write('    2 & 4 11 0.0 0.0, DISCRETE_FUNCTIONS= DGRAD\n')
+
+        WriteAlyaBCtype1_2d(stream)
+        
     elif BCtype == 'Linear':
-        stream.write('  PARAMETERS\n')
-        stream.write('    DISPLACEMENT_GRADIENT: LINEAR, DISCRETE_FUNCTIONS= DGRAD\n')
-        stream.write('  END_PARAMETERS\n')
-        stream.write('  CODES, NODES\n')
-        stream.write('        1 11 0.0 0.0, DISCRETE_FUNCTIONS= DGRAD\n')
-        stream.write('        2 11 0.0 0.0, DISCRETE_FUNCTIONS= DGRAD\n')
-        stream.write('        3 11 0.0 0.0, DISCRETE_FUNCTIONS= DGRAD\n')
-        stream.write('        4 11 0.0 0.0, DISCRETE_FUNCTIONS= DGRAD\n')
-        stream.write('    1 & 3 11 0.0 0.0, DISCRETE_FUNCTIONS= DGRAD\n')
-        stream.write('    2 & 3 11 0.0 0.0, DISCRETE_FUNCTIONS= DGRAD\n')
-        stream.write('    1 & 4 11 0.0 0.0, DISCRETE_FUNCTIONS= DGRAD\n')
-        stream.write('    2 & 4 11 0.0 0.0, DISCRETE_FUNCTIONS= DGRAD\n')
+
+        WriteAlyaBCtype2_2d(stream,iload)
+        
     elif BCtype == 'Standard' or BCtype == 'Manual':
         stream.write('  CODES, NODES\n')
-        if iload == '11' or iload == 'XX':
-            # Transverse tension
+        if iload == '11' or iload == 'XX' or iload == '11c' or iload == 'XXc':
+            # Transverse tension/compression
             stream.write('            1 11 0.0 0.0\n')
             stream.write('        1 & 3 11 0.0 0.0\n')
             stream.write('        1 & 4 11 0.0 0.0\n')
@@ -272,8 +391,8 @@ def writeAlyaSld2D(file, filename, dash_iload, kfl_coh, nmate, iload, lx, ly, lz
             stream.write('        2 & 4 11 1.0 0.0, DISCRETE_FUNCTIONS= F_UXX\n')
             stream.write('            3 01 0.0 0.0\n')
             stream.write('            4 01 0.0 0.0\n')
-        elif iload == '22' or iload == 'YY':
-            # Transverse tension
+        elif iload == '22' or iload == 'YY' or iload == '22c' or iload == 'YYc':
+            # Transverse tension/compression
             stream.write('            1 10 0.0 0.0\n')
             stream.write('        1 & 3 11 0.0 0.0\n')
             stream.write('        1 & 4 11 0.0 1.0, DISCRETE_FUNCTIONS= F_UYY\n')
@@ -293,29 +412,21 @@ def writeAlyaSld2D(file, filename, dash_iload, kfl_coh, nmate, iload, lx, ly, lz
             stream.write('            3 10 0.0 0.0\n')
             stream.write('            4 10 1.0 0.0, DISCRETE_FUNCTIONS= F_UXX\n')
     
-    stream.write('  END_CODES\n')
     stream.write('END_BOUNDARY_CONDITIONS\n')
     stream.write('$-------------------------------------------------------------------\n')
     
     stream.close()
 
     
-def writeAlyaSld3D(file, filename, dash_iload, kfl_coh, nmate, iload, lx, ly, lz, debug,
+def writeAlyaSld3D(file, filename, dash_iload, kfl_coh, nmate, iload, lx, ly, lz, le, debug,
                    params_solver, params_material, params_job):
     """ Alya caseName.sld.dat file
     """
+    
     try:
         project_name = str(params_job['Project'])
     except:
         project_name = 'Name'
-    try:
-        kfl_timei = str(params_solver['TimeIntegration'])
-    except:
-        kfl_timei = 'Static'
-    try:
-        vecto = str(params_solver['vecto'])
-    except:
-        vecto = False
     try:
         matModel = str(params_solver['matModel'])
     except:
@@ -336,15 +447,25 @@ def writeAlyaSld3D(file, filename, dash_iload, kfl_coh, nmate, iload, lx, ly, lz
         sigY0 = float(params_material['Matrix']['Plasticity Harli']['sigY0'])
         H     = float(params_material['Matrix']['Plasticity Harli']['H'])
         beta  = float(params_material['Matrix']['Plasticity Harli']['beta'])
-        
     elif matModel == 'Melro':
         E     = float(params_material['Matrix']['Elastic']['E'])
         nu    = float(params_material['Matrix']['Elastic']['nu'])
         nup = float(params_material['Matrix']['Plasticity Melro']['nup'])
-        XT = float(params_material['Matrix']['Damage Melro']['XT'])
-        XC = float(params_material['Matrix']['Damage Melro']['XC'])
+        YT = float(params_material['Matrix']['Damage Melro']['YT'])
+        YC = float(params_material['Matrix']['Damage Melro']['YC'])
         Gc = float(params_material['Matrix']['Damage Melro']['Gc'])
-        alpha = float(params_material['Matrix']['Thermal']['alpha'])
+        try:
+            alpha = float(params_material['Matrix']['Thermal']['alpha'])
+        except:
+            alpha = 5.2e-05
+        try:
+            eta_visco = float(params_material['Matrix']['Damage Melro']['eta_visco'])
+        except:
+            eta_visco = 0
+        try:
+            dmax = float(params_material['Matrix']['Damage Melro']['dmax'])
+        except:
+            dmax = 0.9999
     elif matModel == 'Nguyen':
         order = int(params_material['Matrix']['Plasticity Nguyen']['order'])
         K = float(params_material['Matrix']['Plasticity Nguyen']['K'])
@@ -364,6 +485,7 @@ def writeAlyaSld3D(file, filename, dash_iload, kfl_coh, nmate, iload, lx, ly, lz
         hb0 = float(params_material['Matrix']['Plasticity Nguyen']['hb0'])
         hb1 = float(params_material['Matrix']['Plasticity Nguyen']['hb1'])
         hb2 = float(params_material['Matrix']['Plasticity Nguyen']['hb2'])
+        hb3 = float(params_material['Matrix']['Plasticity Nguyen']['hb3'])
         K1 = float(params_material['Matrix']['Plasticity Nguyen']['K1'])
         K2 = float(params_material['Matrix']['Plasticity Nguyen']['K2'])
         K3 = float(params_material['Matrix']['Plasticity Nguyen']['K3'])
@@ -380,14 +502,14 @@ def writeAlyaSld3D(file, filename, dash_iload, kfl_coh, nmate, iload, lx, ly, lz
         k6 = float(params_material['Matrix']['Plasticity Nguyen']['k6'])
         k7 = float(params_material['Matrix']['Plasticity Nguyen']['k7'])
         k8 = float(params_material['Matrix']['Plasticity Nguyen']['k8'])
-        G1 = float(params_material['Matrix']['Plasticity Nguyen']['K1'])
-        G2 = float(params_material['Matrix']['Plasticity Nguyen']['K2'])
-        G3 = float(params_material['Matrix']['Plasticity Nguyen']['K3'])
-        G4 = float(params_material['Matrix']['Plasticity Nguyen']['K4'])
-        G5 = float(params_material['Matrix']['Plasticity Nguyen']['K5'])
-        G6 = float(params_material['Matrix']['Plasticity Nguyen']['K6'])
-        G7 = float(params_material['Matrix']['Plasticity Nguyen']['K7'])
-        G8 = float(params_material['Matrix']['Plasticity Nguyen']['K8'])
+        G1 = float(params_material['Matrix']['Plasticity Nguyen']['G1'])
+        G2 = float(params_material['Matrix']['Plasticity Nguyen']['G2'])
+        G3 = float(params_material['Matrix']['Plasticity Nguyen']['G3'])
+        G4 = float(params_material['Matrix']['Plasticity Nguyen']['G4'])
+        G5 = float(params_material['Matrix']['Plasticity Nguyen']['G5'])
+        G6 = float(params_material['Matrix']['Plasticity Nguyen']['G6'])
+        G7 = float(params_material['Matrix']['Plasticity Nguyen']['G7'])
+        G8 = float(params_material['Matrix']['Plasticity Nguyen']['G8'])
         g1 = float(params_material['Matrix']['Plasticity Nguyen']['g1'])
         g2 = float(params_material['Matrix']['Plasticity Nguyen']['g2'])
         g3 = float(params_material['Matrix']['Plasticity Nguyen']['g3'])
@@ -404,16 +526,6 @@ def writeAlyaSld3D(file, filename, dash_iload, kfl_coh, nmate, iload, lx, ly, lz
             E     = float(params_material['Matrix']['Elastic']['E'])
             nu    = float(params_material['Matrix']['Elastic']['nu'])
             
-    # Voids (optional)
-    try:
-        rhov  = float(params_material['Void']['rhov'])
-        E11v  = float(params_material['Void']['E11v'])
-        E22v  = float(params_material['Void']['E22v'])
-        nu12v = float(params_material['Void']['nu12v'])
-        nu23v = float(params_material['Void']['nu23v'])
-        G12v  = float(params_material['Void']['G12v'])
-    except:
-        rhov, E11v, E22v, nu12v, nu23v, G12v = 0.0, 0.0, 0.0, 0.0, 0.0, 0.0
     # Cohesives (optional)
     try:
         rhoc  = float(params_material['Cohesive']['rhoc'])
@@ -423,19 +535,60 @@ def writeAlyaSld3D(file, filename, dash_iload, kfl_coh, nmate, iload, lx, ly, lz
         tauII = float(params_material['Cohesive']['tauII'])
         etaBK = float(params_material['Cohesive']['etaBK'])
         Kp    = float(params_material['Cohesive']['Kp'])
+        etaCoh = float(params_material['Cohesive']['etaCoh'])
+        dmaxCoh = float(params_material['Cohesive']['dmaxCoh'])
     except:
-        rhoc, GIc, GIIc, tauI, tauII, etaBK, Kp = 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0
+        rhoc, GIc, GIIc, tauI, tauII, etaBK, Kp, etaCoh, dmaxCoh = 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0
         
     # Get parameters solver
-    nlgeom = bool(params_solver['nlgeom'])
+    try:
+        scheme = str(params_solver['TimeIntegration']['scheme'])
+    except:
+        scheme = 'Implicit'
+    try:
+        analysis = str(params_solver['TimeIntegration']['analysis'])
+    except:
+        analysis = 'Static'
+    try:
+        mscaling = float(params_solver['TimeIntegration']['mscaling'])
+    except:
+        mscaling = 1.0
+    try:
+        vecto = bool(params_solver['vecto'])
+    except:
+        vecto = False
     try:
         BCtype = str(params_solver['BCtype'])
     except:
         BCtype = 'Periodic'
+    try:
+        nlgeom = bool(params_solver['nlgeom'])
+    except:
+         nlgeom = True
+    try:
+        moderateDissipation = bool(params_solver['TimeIntegration']['moderateDissipation'])
+    except:
+        moderateDissipation = False
+    try:
+        kfl_dama = bool(params_solver['kfl_dama'])
+    except:
+        kfl_dama = False
+    try:
+        tolOuterDispl = float(params_solver['TimeIntegration']['tolOuterDispl'])
+    except:
+        tolOuterDispl = 1.0e-2
+    try:
+        tolOuterForce = float(params_solver['TimeIntegration']['tolOuterForce'])
+    except:
+        tolOuterForce = 5.0e-3
+    try:
+        nMaxOuter = int(params_solver['TimeIntegration']['nMaxOuter'])
+    except:
+        nMaxOuter = 20
         
+         
     # Preliminary calculations
     G23  = E22/2.0/(1+nu23)
-    G23v = E22v/2.0/(1+nu23v)
     
     stream = open(file, 'w')
 
@@ -446,7 +599,7 @@ def writeAlyaSld3D(file, filename, dash_iload, kfl_coh, nmate, iload, lx, ly, lz
     stream.write('$ Dimensions:\n')
     stream.write(f'$   lx= {lx:1.5f}\n')
     stream.write(f'$   ly= {ly:1.5f}\n')
-    stream.write(f'$   lz= {lz:1.5f}\n')
+    stream.write(f'$   lz= {lz:1.5f}\n')     
     stream.write('$\n')
     stream.write('$ Boundary conditions:\n')
     stream.write('$\n')
@@ -498,6 +651,9 @@ def writeAlyaSld3D(file, filename, dash_iload, kfl_coh, nmate, iload, lx, ly, lz
     stream.write('$     ...\n')
     stream.write('$    CODE N: COHESIVE (OPTIONAL)\n')
     stream.write('$\n')
+    stream.write('$ Mesh details:\n')
+    stream.write(f'$   le= {le:1.5f}\n')
+    stream.write('$\n')
     stream.write('$ Units:     SI (-)\n')
     stream.write('$\n')
     stream.write(f'$ Reference: {project_name:s} project\n')
@@ -505,7 +661,7 @@ def writeAlyaSld3D(file, filename, dash_iload, kfl_coh, nmate, iload, lx, ly, lz
     stream.write('$-------------------------------------------------------------------\n')
     stream.write('PHYSICAL_PROBLEM\n')
     stream.write('  PROBLEM_DEFINITION\n')
-    if kfl_timei == 'Static':
+    if analysis == 'Static':
         stream.write('    TEMPORAL_DERIVATIVES: STATIC\n')
     else:
         stream.write('    TEMPORAL_DERIVATIVES: DYNAMIC\n')
@@ -525,14 +681,14 @@ def writeAlyaSld3D(file, filename, dash_iload, kfl_coh, nmate, iload, lx, ly, lz
         stream.write('    CONSTITUTIVE_MODEL: HARLI \\ \n')
         stream.write(f'      {E:1.4e} {nu:1.4f} {sigY0:1.4e} {H:1.4f} {beta:1.4f}\n')
     elif matModel == 'Melro':
-        stream.write('    CONSTITUTIVE_MODEL: MELRO AREFI \\ \n')
-        stream.write(f'      {E:1.4e} {nu:1.4f} {alpha:1.4e} {nup:1.4f} {XT:1.4f} {XC:1.4f} {Gc:1.4f}\n')
+        stream.write('    CONSTITUTIVE_MODEL: MELRO, CLASSICAL \\ \n')
+        stream.write(f'      {E:1.4e} {nu:1.4f} {alpha:1.4e} {nup:1.4f} {YT:1.4f} {YC:1.4f} {Gc:1.4f} {eta_visco:1.1e} {dmax:1.4f} {1} {1.0e-4:1.1e} {200}\n')
     elif matModel == 'Nguyen':
         stream.write('    CONSTITUTIVE_MODEL: NGUYEN \\ \n')
-        stream.write(f'      {order:d} {K:1.4f} {G:1.4f} {alpha:1.4f} {alpha:1.4f} {eta:1.4f} {p:1.4f} \\ \n')
+        stream.write(f'      {order:d} {K:1.4f} {G:1.4f} {alpha:1.4f} {vp:1.4f} {eta:1.4f} {p:1.4f} \\ \n')
         stream.write(f'      {sigc0:1.4f} {c0:1.4f} {Hc0:1.4f} {hc:1.4f} \\ \n')
         stream.write(f'      {sigt0:1.4f} {t0:1.4f} {Ht0:1.4f} {ht:1.4f} \\ \n')
-        stream.write(f'      {hb0:1.4f} {hb1:1.4f} {hb2:1.4f} \\ \n')
+        stream.write(f'      {hb0:1.4f} {hb1:1.4f} {hb2:1.4f} {hb3:1.4f} \\ \n')
         stream.write(f'      {K1:1.4f} {K2:1.4f} {K3:1.4f} {K4:1.4f} {K5:1.4f} {K6:1.4f} {K7:1.4f} {K8:1.4f} \\ \n')
         stream.write(f'      {k1:1.4f} {k2:1.4f} {k3:1.4f} {k4:1.4f} {k5:1.4f} {k6:1.4f} {k7:1.4f} {k8:1.4f} \\ \n')
         stream.write(f'      {G1:1.4f} {G2:1.4f} {G3:1.4f} {G4:1.4f} {G5:1.4f} {G6:1.4f} {G7:1.4f} {G8:1.4f} \\ \n')
@@ -541,19 +697,16 @@ def writeAlyaSld3D(file, filename, dash_iload, kfl_coh, nmate, iload, lx, ly, lz
     stream.write(f'    DENSITY           = {rhof:1.4e}\n' )
     stream.write('    CONSTITUTIVE_MODEL: ORTHOTROPIC \\ \n')
     stream.write(f'      {E11:1.4e} {E22:1.4e} {E22:1.4e} {nu12:1.4f} {nu12:1.4f} {nu23:1.4f} {G12:1.4e} {G12:1.4e} {G23:1.4e}\n')
-    nmate_aux = nmate
-    if kfl_coh == True:
-        nmate_aux = nmate_aux - 1
-    for imate in range(nmate_aux-2):
-        stream.write(f'    MATERIAL          = {imate+3}\n')
-        stream.write(f'    DENSITY           = {rhov:1.4e}\n' )
-        stream.write('    CONSTITUTIVE_MODEL: ORTHOTROPIC \\ \n')
-        stream.write(f'      {E11v:1.4e} {E22v:1.4e} {E22v:1.4e} {nu12v:1.4f} {nu12v:1.4f} {nu23v:1.4f} {G12v:1.4e} {G12v:1.4e} {G23v:1.4e}\n')
     if kfl_coh == True:
         stream.write(f'    MATERIAL          = {nmate}\n')
         stream.write(f'    DENSITY           = {rhoc:1.4e} {Kp:1.1e}\n')
-        stream.write('    COHESIVE_MODEL: TURON, CURRENT, ANALYTICAL \\ \n')
-        stream.write(f'      {GIc:1.4f} {GIIc:1.4f} {tauI:1.4f} {tauII:1.4f} {etaBK:1.4f} {Kp:1.1e} {0.0:1.4f} {0.0:1.4f} {0.001:1.4f}\n')
+        #stream.write('    COHESIVE_MODEL: TURON, CURRENT, ANALYTICAL \\ \n')
+        #stream.write(f'      {GIc:1.5f} {GIIc:1.5f} {tauI:1.5f} {tauII:1.5f} {etaBK:1.3f} {Kp:1.2e} {etaCoh:1.3e} {0.0:1.1f} {dmaxCoh:1.6f} {1.0:1.1f}\n')
+        if scheme == 'Explicit':
+            stream.write('    COHESIVE_MODEL: TURON, ORIGINAL \\ \n')
+        else:
+            stream.write('    COHESIVE_MODEL: TURON, ORIGINAL, ANALYTICAL \\ \n')
+        stream.write(f'      {GIc:1.5f} {GIIc:1.5f} {tauI:1.5f} {Kp:1.2e} {etaBK:1.3f} {etaCoh:1.3e} {0.0:1.4f} {dmaxCoh:1.6f} {0.0:1.1f} {1.0:1.1f}\n')
     stream.write('  END_PROPERTIES\n')
     stream.write('  PARAMETERS\n')
     stream.write('    CSYS_MATERIAL: FIELD= 1, VECTORS\n')
@@ -561,37 +714,64 @@ def writeAlyaSld3D(file, filename, dash_iload, kfl_coh, nmate, iload, lx, ly, lz
     stream.write('END_PHYSICAL_PROBLEM\n')
     stream.write('$-------------------------------------------------------------------\n')
     stream.write('NUMERICAL_TREATMENT\n')
-    stream.write('  TIME_TREATMENT:       IMPLICIT\n')
-    if kfl_timei == 'Dynamic':
-        stream.write('  TIME_INTEGRATION:     NEWMARK, DAMPED\n')
+    if scheme == 'Implicit':
+        stream.write('  TIME_TREATMENT:       IMPLICIT\n')
+        if analysis == 'Dynamic':
+            if moderateDissipation == True:
+                stream.write('  TIME_INTEGRATION:     NEWMARK, NEWALPHA= 0.0, NEWBETA = 0.444, NEWGAMMA= 0.833\n')
+            else:
+                stream.write('  TIME_INTEGRATION:     NEWMARK, DAMPED\n')
+        else:
+            stream.write('  TIME_INTEGRATION:     NEWMARK\n')
+        stream.write('  STEADY_STATE:         OFF\n')
+        stream.write('  ALGEBRAIC_SOLVER\n')
+        if kfl_coh == True or matModel == 'Melro' or matModel == 'Nguyen':
+            stream.write('    SOLVER:             GMRES, KRYLOV= 300\n')
+        else:
+            stream.write('    SOLVER:             CG\n')
+        stream.write('    CONVERGENCE:        ITERATIONS= 1000, TOLERANCE= 1.0E-7, ADAPTATIVE, RATIO= 1.0E-3\n')
+        if BCtype == 'Linear' or BCtype == 'Standard' or BCtype == 'Dirichlet':
+            stream.write('    PRECONDITIONER:     RAS, BLOCK\n')
+        else:
+            if kfl_coh == True or matModel == 'Melro' or matModel == 'Nguyen':
+                stream.write('    PRECONDITIONER:     BLOCK_DIAGONAL\n')
+                stream.write('    COARSE:             OFF\n')
+            else:
+                stream.write('    PRECONDITIONER:     DIAGONAL\n')
+                stream.write('    COARSE:             OFF\n')
+        stream.write('    OPTIONS:            ZERO_FIXITY\n')
+        stream.write('    RESIDUAL:           RHS\n')
+        if debug:
+            stream.write('    OUTPUT:             CONVERGENCE\n')
+        stream.write('  END_ALGEBRAIC_SOLVER\n')
+        if kfl_dama == True:
+            stream.write('  TIME_STEP_STRAGEGY:  ADAPTATIVE\n')
+            stream.write('  DT_MIN= 1.0e-8\n')
+            stream.write('  DT_MAX= 0.5\n')
+            stream.write('  N_INN_TARGET= 15\n')
+            stream.write('  ALPHA_INCREASE= 1.5\n')
+        stream.write('  RESIDUAL:            STANDARD\n') 
+        stream.write('  SAFETY_FACTOR=       1.0\n') 
+        stream.write(f'  CONVERGENCE_TOLER=   {tolOuterDispl:1.4e}, {tolOuterForce:1.4e}\n')
+        stream.write(f'  MAXIMUM_ITERATION=   {nMaxOuter}\n')
+        stream.write('  ELMAT:               UNSYMMETRIC\n')
     else:
-        stream.write('  TIME_INTEGRATION:     NEWMARK\n')
-    stream.write('  STEADY_STATE:         OFF\n')
-    stream.write('  ALGEBRAIC_SOLVER\n')
-    if kfl_coh == True or matModel == 'Melro' or matModel == 'Nguyen':
-        stream.write('    SOLVER:             GMRES, KRYLOV= 300\n')
-    else:
-        stream.write('    SOLVER:             CG\n')
-    stream.write('    CONVERGENCE:        ITERATIONS= 10000, TOLERANCE= 1.0E-5\n')
-    stream.write('    PRECONDITIONER:     DIAGONAL\n')
-    stream.write('    COARSE:             OFF\n')
-    stream.write('    OPTIONS:            ZERO_FIXITY\n')
-    if debug:
-        stream.write('    OUTPUT:             CONVERGENCE\n')
-    stream.write('  END_ALGEBRAIC_SOLVER\n')
-    stream.write('  RESIDUAL:             STANDARD\n') 
-    stream.write('  SAFETY_FACTOR=        1.0\n') 
-    stream.write('  CONVERGENCE_TOLER=    1.0E-3, 1.0E-2\n')
-    stream.write('  MAXIMUM_ITERATION=    50\n')
+        stream.write('  TIME_TREATMENT:      EXPLICIT\n')
+        stream.write('  TIME_INTEGRATION:    TCHAMWA_WIELGOSZ, PHITW= 1.033\n')
+        stream.write('  STEADY_STATE:        OFF\n')
+        stream.write(f'  MASS_SCALING=        {mscaling:1.4e}\n')      
+        stream.write('  SAFETY_FACTOR=       0.9\n')
+        stream.write('  ELEMENT_LENGTH:      VOLUME\n')
+        stream.write('  TIME_STEP_STRAGEGY:  MIN_LENGTH, UPDATED\n')
     if vecto == True:
-        stream.write('  VECTORIZED_ASSEMBLY:  ON\n')
+        stream.write('  VECTORIZED_ASSEMBLY: ON\n')
     else:
-        stream.write('  VECTORIZED_ASSEMBLY:  OFF\n')
+        stream.write('  VECTORIZED_ASSEMBLY: OFF\n')
     stream.write('END_NUMERICAL_TREATMENT\n')
     stream.write('$-------------------------------------------------------------------\n')
     stream.write('OUTPUT_&_POST_PROCESS\n')
+    stream.write('  START_POSTPROCESS_AT: STEP= 0\n')
     if debug:
-        stream.write('  START_POSTPROCESS_AT: STEP= 0\n')
         stream.write('  POSTPROCESS PARTI\n')
         stream.write('  POSTPROCESS PMATE\n')
         stream.write('  POSTPROCESS FIXNO\n')
@@ -612,7 +792,7 @@ def writeAlyaSld3D(file, filename, dash_iload, kfl_coh, nmate, iload, lx, ly, lz
         stream.write('  POSTPROCESS DISPL\n')
         if matModel == 'Melro':
             stream.write('  POSTPROCESS EQPLA\n')
-            stream.write('  POSTPROCESS DAMAG\n')
+            stream.write('  POSTPROCESS DAMAP\n')
         elif matModel == 'Harli':
             stream.write('  POSTPROCESS EQPLA\n')
         elif matModel == 'Nguyen':
@@ -632,207 +812,53 @@ def writeAlyaSld3D(file, filename, dash_iload, kfl_coh, nmate, iload, lx, ly, lz
     stream.write('    SIGYZ\n')
     stream.write('    SIGXZ\n')
     stream.write('    SIGXY\n')
-    stream.write('    DGR11\n')
-    stream.write('    DGR12\n')
-    stream.write('    DGR13\n')
-    stream.write('    DGR21\n')
-    stream.write('    DGR22\n')
-    stream.write('    DGR23\n')
-    stream.write('    DGR31\n')
-    stream.write('    DGR32\n')
-    stream.write('    DGR33\n')
+    stream.write('$    DGR11\n')
+    stream.write('$    DGR12\n')
+    stream.write('$    DGR13\n')
+    stream.write('$    DGR21\n')
+    stream.write('$    DGR22\n')
+    stream.write('$    DGR23\n')
+    stream.write('$    DGR31\n')
+    stream.write('$    DGR32\n')
+    stream.write('$    DGR33\n')
+    if matModel == 'Melro':
+        stream.write('    EQPLA\n')
+        stream.write('    DAMAP\n')
+    if kfl_coh == True:
+        stream.write('    DCOHE\n')
     stream.write('  END_ELEMENT_SET\n')
+    stream.write('  MICROMECHANICS: ON\n')
+    stream.write('    DROP_PERCENTAGE= 10\n')
+    if iload == '11' or iload == 'ZZ' or iload == '11c' or iload == 'ZZc':
+        icom = 3
+    if iload == '22' or iload == 'XX' or iload == '22c' or iload == 'XXc':
+        icom = 1
+    if iload == '33' or iload == 'YY' or iload == '33c' or iload == 'YYc':
+        icom = 2
+    if iload == '23' or iload == '23s' or iload == '23p' or iload == 'XY':
+        icom = 6
+    if iload == '13' or iload == '13s' or iload == '13p' or iload == 'YZ':
+        icom = 4
+    if iload == '12' or iload == '12s' or iload == '12p' or iload == 'XZ':
+        icom = 5
+    stream.write(f'    STRESS= {icom}\n')
+    stream.write('  END_MICROMECHANICS\n')
+    stream.write('  MESSAGE_LIVE: ON\n')
     stream.write('END_OUTPUT_&_POST_PROCESS\n')
     stream.write('$-------------------------------------------------------------------\n')
     stream.write('BOUNDARY_CONDITIONS, TRANSIENT\n')
-    if BCtype == 'Periodic':
-        stream.write('  PARAMETERS\n')
-        stream.write('    DISPLACEMENT_GRADIENT: PERIODIC, DISCRETE_FUNCTIONS= DGRAD\n')
-        stream.write('  END_PARAMETERS\n')
-        stream.write('  CODES, NODES\n')
-        stream.write('    1 & 3 & 5 111 0.0 0.0 0.0, DISCRETE_FUNCTIONS= DGRAD\n')
-        stream.write('    1 & 3 & 6 111 0.0 0.0 0.0, DISCRETE_FUNCTIONS= DGRAD\n')
-        stream.write('    1 & 4 & 5 111 0.0 0.0 0.0, DISCRETE_FUNCTIONS= DGRAD\n')
-        stream.write('    1 & 4 & 6 111 0.0 0.0 0.0, DISCRETE_FUNCTIONS= DGRAD\n')
-        stream.write('    2 & 3 & 5 111 0.0 0.0 0.0, DISCRETE_FUNCTIONS= DGRAD\n')
-        stream.write('    2 & 3 & 6 111 0.0 0.0 0.0, DISCRETE_FUNCTIONS= DGRAD\n')
-        stream.write('    2 & 4 & 5 111 0.0 0.0 0.0, DISCRETE_FUNCTIONS= DGRAD\n')
-        stream.write('    2 & 4 & 6 111 0.0 0.0 0.0, DISCRETE_FUNCTIONS= DGRAD\n')
+    if BCtype == 'Periodic':   # F prescribed (w/ periodicity) - only for Implicit schemes
+        WriteAlyaBCtype1_3d(stream)
         
-    elif BCtype == 'Linear':
-        stream.write('  PARAMETERS\n')
-        stream.write('    DISPLACEMENT_GRADIENT: LINEAR, DISCRETE_FUNCTIONS= DGRAD\n')
-        stream.write('  END_PARAMETERS\n')
-        stream.write('  CODES, NODES\n')
-        stream.write('            1 111 0.0 0.0 0.0, DISCRETE_FUNCTIONS= DGRAD\n')
-        stream.write('            2 111 0.0 0.0 0.0, DISCRETE_FUNCTIONS= DGRAD\n')
-        stream.write('            3 111 0.0 0.0 0.0, DISCRETE_FUNCTIONS= DGRAD\n')
-        stream.write('            4 111 0.0 0.0 0.0, DISCRETE_FUNCTIONS= DGRAD\n')
-        stream.write('            5 111 0.0 0.0 0.0, DISCRETE_FUNCTIONS= DGRAD\n')
-        stream.write('            6 111 0.0 0.0 0.0, DISCRETE_FUNCTIONS= DGRAD\n')
-        stream.write('        1 & 3 111 0.0 0.0 0.0, DISCRETE_FUNCTIONS= DGRAD\n')
-        stream.write('        1 & 4 111 0.0 0.0 0.0, DISCRETE_FUNCTIONS= DGRAD\n')
-        stream.write('        1 & 5 111 0.0 0.0 0.0, DISCRETE_FUNCTIONS= DGRAD\n')
-        stream.write('        1 & 6 111 0.0 0.0 0.0, DISCRETE_FUNCTIONS= DGRAD\n')
-        stream.write('        2 & 3 111 0.0 0.0 0.0, DISCRETE_FUNCTIONS= DGRAD\n')
-        stream.write('        2 & 4 111 0.0 0.0 0.0, DISCRETE_FUNCTIONS= DGRAD\n')
-        stream.write('        2 & 5 111 0.0 0.0 0.0, DISCRETE_FUNCTIONS= DGRAD\n')
-        stream.write('        2 & 6 111 0.0 0.0 0.0, DISCRETE_FUNCTIONS= DGRAD\n')
-        stream.write('        3 & 5 111 0.0 0.0 0.0, DISCRETE_FUNCTIONS= DGRAD\n')
-        stream.write('        3 & 6 111 0.0 0.0 0.0, DISCRETE_FUNCTIONS= DGRAD\n')   
-        stream.write('        4 & 5 111 0.0 0.0 0.0, DISCRETE_FUNCTIONS= DGRAD\n')
-        stream.write('        4 & 6 111 0.0 0.0 0.0, DISCRETE_FUNCTIONS= DGRAD\n')
-        stream.write('    1 & 3 & 5 111 0.0 0.0 0.0, DISCRETE_FUNCTIONS= DGRAD\n')
-        stream.write('    1 & 3 & 6 111 0.0 0.0 0.0, DISCRETE_FUNCTIONS= DGRAD\n')
-        stream.write('    1 & 4 & 5 111 0.0 0.0 0.0, DISCRETE_FUNCTIONS= DGRAD\n')
-        stream.write('    1 & 4 & 6 111 0.0 0.0 0.0, DISCRETE_FUNCTIONS= DGRAD\n')
-        stream.write('    2 & 3 & 5 111 0.0 0.0 0.0, DISCRETE_FUNCTIONS= DGRAD\n')
-        stream.write('    2 & 3 & 6 111 0.0 0.0 0.0, DISCRETE_FUNCTIONS= DGRAD\n')
-        stream.write('    2 & 4 & 5 111 0.0 0.0 0.0, DISCRETE_FUNCTIONS= DGRAD\n')
-        stream.write('    2 & 4 & 6 111 0.0 0.0 0.0, DISCRETE_FUNCTIONS= DGRAD\n')
-            
-    elif BCtype == 'Standard' or BCtype == 'Manual':
-        stream.write('  CODES, NODES\n')
-        if iload == '11' or iload == 'ZZ':
-            # Longitudinal tension in ZZ
-            stream.write('            5 001 0.0 0.0 0.0\n')
-            stream.write('        1 & 5 001 0.0 0.0 0.0\n')
-            stream.write('        2 & 5 001 0.0 0.0 0.0\n')
-            stream.write('        3 & 5 001 0.0 0.0 0.0\n')
-            stream.write('        4 & 5 001 0.0 0.0 0.0\n')
-            stream.write('    1 & 3 & 5 001 0.0 0.0 0.0\n')
-            stream.write('    1 & 4 & 5 001 0.0 0.0 0.0\n')
-            stream.write('    2 & 3 & 5 001 0.0 0.0 0.0\n')
-            stream.write('    2 & 4 & 5 001 0.0 0.0 0.0\n')
-            stream.write('            6 001 0.0 0.0 1.0, DISCRETE_FUNCTIONS= F_UZZ\n')
-            stream.write('        1 & 6 001 0.0 0.0 1.0, DISCRETE_FUNCTIONS= F_UZZ\n')
-            stream.write('        2 & 6 001 0.0 0.0 1.0, DISCRETE_FUNCTIONS= F_UZZ\n')
-            stream.write('        3 & 6 001 0.0 0.0 1.0, DISCRETE_FUNCTIONS= F_UZZ\n')
-            stream.write('        4 & 6 001 0.0 0.0 1.0, DISCRETE_FUNCTIONS= F_UZZ\n')
-            stream.write('    1 & 3 & 6 001 0.0 0.0 1.0, DISCRETE_FUNCTIONS= F_UZZ\n')
-            stream.write('    1 & 4 & 6 001 0.0 0.0 1.0, DISCRETE_FUNCTIONS= F_UZZ\n')
-            stream.write('    2 & 3 & 6 001 0.0 0.0 1.0, DISCRETE_FUNCTIONS= F_UZZ\n')
-            stream.write('    2 & 4 & 6 001 0.0 0.0 1.0, DISCRETE_FUNCTIONS= F_UZZ\n')
-        elif iload == '22' or iload == 'XX':
-            # Transverse tension in XX
-            stream.write('            1 100 0.0 0.0 0.0\n')
-            stream.write('        3 & 1 100 0.0 0.0 0.0\n')
-            stream.write('        4 & 1 100 0.0 0.0 0.0\n')        
-            stream.write('        5 & 1 100 0.0 0.0 0.0\n')
-            stream.write('        6 & 1 100 0.0 0.0 0.0\n')
-            stream.write('    3 & 5 & 1 100 0.0 0.0 0.0\n')
-            stream.write('    3 & 6 & 1 100 0.0 0.0 0.0\n')
-            stream.write('    4 & 5 & 1 100 0.0 0.0 0.0\n')
-            stream.write('    4 & 6 & 1 100 0.0 0.0 0.0\n')
-            stream.write('            2 100 1.0 0.0 0.0, DISCRETE_FUNCTIONS= F_UXX\n')
-            stream.write('        3 & 2 100 1.0 0.0 0.0, DISCRETE_FUNCTIONS= F_UXX\n')
-            stream.write('        4 & 2 100 1.0 0.0 0.0, DISCRETE_FUNCTIONS= F_UXX\n')
-            stream.write('        5 & 2 100 1.0 0.0 0.0, DISCRETE_FUNCTIONS= F_UXX\n')
-            stream.write('        6 & 2 100 1.0 0.0 0.0, DISCRETE_FUNCTIONS= F_UXX\n')
-            stream.write('    3 & 5 & 2 100 1.0 0.0 0.0, DISCRETE_FUNCTIONS= F_UXX\n')
-            stream.write('    3 & 6 & 2 100 1.0 0.0 0.0, DISCRETE_FUNCTIONS= F_UXX\n')
-            stream.write('    4 & 5 & 2 100 1.0 0.0 0.0, DISCRETE_FUNCTIONS= F_UXX\n')
-            stream.write('    4 & 6 & 2 100 1.0 0.0 0.0, DISCRETE_FUNCTIONS= F_UXX\n')
-        elif iload == '33' or iload == 'YY':
-            # Transverse tension in YY
-            stream.write('            3 010 0.0 0.0 0.0\n')
-            stream.write('        1 & 3 010 0.0 0.0 0.0\n')
-            stream.write('        2 & 3 010 0.0 0.0 0.0\n')
-            stream.write('        5 & 3 010 0.0 0.0 0.0\n')
-            stream.write('        6 & 3 010 0.0 0.0 0.0\n')
-            stream.write('    1 & 5 & 3 010 0.0 0.0 0.0\n')
-            stream.write('    1 & 6 & 3 010 0.0 0.0 0.0\n')
-            stream.write('    2 & 5 & 3 010 0.0 0.0 0.0\n')
-            stream.write('    2 & 6 & 3 010 0.0 0.0 0.0\n')
-            stream.write('            4 010 0.0 1.0 0.0, DISCRETE_FUNCTIONS= F_UYY\n')
-            stream.write('        1 & 4 010 0.0 1.0 0.0, DISCRETE_FUNCTIONS= F_UYY\n')
-            stream.write('        2 & 4 010 0.0 1.0 0.0, DISCRETE_FUNCTIONS= F_UYY\n')
-            stream.write('        5 & 4 010 0.0 1.0 0.0, DISCRETE_FUNCTIONS= F_UYY\n')
-            stream.write('        6 & 4 010 0.0 1.0 0.0, DISCRETE_FUNCTIONS= F_UYY\n')
-            stream.write('    1 & 5 & 4 010 0.0 1.0 0.0, DISCRETE_FUNCTIONS= F_UYY\n')
-            stream.write('    1 & 6 & 4 010 0.0 1.0 0.0, DISCRETE_FUNCTIONS= F_UYY\n')
-            stream.write('    2 & 5 & 4 010 0.0 1.0 0.0, DISCRETE_FUNCTIONS= F_UYY\n')
-            stream.write('    2 & 6 & 4 010 0.0 1.0 0.0, DISCRETE_FUNCTIONS= F_UYY\n')
-        elif iload == '23' or iload == 'XY':
-            # Transverse shear
-            stream.write('          1 010 0.0 0.0 0.0\n') 
-            stream.write('      5 & 1 010 0.0 0.0 0.0\n') 
-            stream.write('      6 & 1 010 0.0 0.0 0.0\n') 
-            stream.write('          3 100 0.0 0.0 0.0\n')
-            stream.write('      1 & 3 110 0.0 0.0 0.0\n') 
-            stream.write('      5 & 3 100 0.0 0.0 0.0\n') 
-            stream.write('      6 & 3 100 0.0 0.0 0.0\n') 
-            stream.write('  1 & 5 & 3 110 0.0 0.0 0.0\n') 
-            stream.write('  1 & 6 & 3 110 0.0 0.0 0.0\n') 
-            stream.write('          4 100 1.0 0.0 0.0, DISCRETE_FUNCTIONS= F_UXX\n')
-            stream.write('      1 & 4 110 1.0 0.0 0.0, DISCRETE_FUNCTIONS= F_UXX\n') 
-            stream.write('      5 & 4 100 1.0 0.0 0.0, DISCRETE_FUNCTIONS= F_UXX\n')  
-            stream.write('      6 & 4 100 1.0 0.0 0.0, DISCRETE_FUNCTIONS= F_UXX\n')  
-            stream.write('  1 & 5 & 4 110 1.0 0.0 0.0, DISCRETE_FUNCTIONS= F_UXX\n')  
-            stream.write('  1 & 6 & 4 110 1.0 0.0 0.0, DISCRETE_FUNCTIONS= F_UXX\n')
-            stream.write('          2 010 0.0 1.0 0.0, DISCRETE_FUNCTIONS= F_UYY\n')
-            stream.write('      3 & 2 110 0.0 1.0 0.0, DISCRETE_FUNCTIONS= F_UYY\n') 
-            stream.write('      4 & 2 110 1.0 1.0 0.0, DISCRETE_FUNCTIONS= F_UXY\n') 
-            stream.write('      5 & 2 010 0.0 1.0 0.0, DISCRETE_FUNCTIONS= F_UYY\n') 
-            stream.write('      6 & 2 010 0.0 1.0 0.0, DISCRETE_FUNCTIONS= F_UYY\n') 
-            stream.write('  3 & 5 & 2 110 0.0 1.0 0.0, DISCRETE_FUNCTIONS= F_UYY\n') 
-            stream.write('  3 & 6 & 2 110 0.0 1.0 0.0, DISCRETE_FUNCTIONS= F_UYY\n') 
-            stream.write('  4 & 5 & 2 110 1.0 1.0 0.0, DISCRETE_FUNCTIONS= F_UXY\n') 
-            stream.write('  4 & 6 & 2 110 1.0 1.0 0.0, DISCRETE_FUNCTIONS= F_UXY\n')
-        elif iload == '13' or iload == 'YZ':
-            # Transverse pure shear
-            stream.write('            3 001 0.0 0.0 0.0\n')
-            stream.write('        1 & 3 001 0.0 0.0 0.0\n')
-            stream.write('        2 & 3 001 0.0 0.0 0.0\n') 
-            stream.write('        5 & 3 011 0.0 0.0 0.0\n') 
-            stream.write('    2 & 5 & 3 011 0.0 0.0 0.0\n') 
-            stream.write('    1 & 5 & 3 111 0.0 0.0 0.0\n')
-            stream.write('            5 010 0.0 0.0 0.0\n')
-            stream.write('        1 & 5 010 0.0 0.0 0.0\n')
-            stream.write('        2 & 5 010 0.0 0.0 0.0\n')
-            stream.write('            4 001 0.0 0.0 1.0, DISCRETE_FUNCTIONS= F_UZZ\n')
-            stream.write('        1 & 4 001 0.0 0.0 1.0, DISCRETE_FUNCTIONS= F_UZZ\n')
-            stream.write('        2 & 4 001 0.0 0.0 1.0, DISCRETE_FUNCTIONS= F_UZZ\n') 
-            stream.write('        5 & 4 011 0.0 0.0 1.0, DISCRETE_FUNCTIONS= F_UZZ\n')  
-            stream.write('    1 & 5 & 4 011 0.0 0.0 1.0, DISCRETE_FUNCTIONS= F_UZZ\n')  
-            stream.write('    2 & 5 & 4 011 0.0 0.0 1.0, DISCRETE_FUNCTIONS= F_UZZ\n')
-            stream.write('            6 010 0.0 1.0 0.0, DISCRETE_FUNCTIONS= F_UYY\n')
-            stream.write('        1 & 6 010 0.0 1.0 0.0, DISCRETE_FUNCTIONS= F_UYY\n')
-            stream.write('        2 & 6 010 0.0 1.0 0.0, DISCRETE_FUNCTIONS= F_UYY\n')
-            stream.write('        3 & 6 010 0.0 1.0 0.0, DISCRETE_FUNCTIONS= F_UYY\n')
-            stream.write('        4 & 6 011 0.0 1.0 1.0, DISCRETE_FUNCTIONS= F_UYZ\n')
-            stream.write('    1 & 3 & 6 010 0.0 1.0 0.0, DISCRETE_FUNCTIONS= F_UYY\n')
-            stream.write('    1 & 4 & 6 011 0.0 1.0 1.0, DISCRETE_FUNCTIONS= F_UYZ\n')
-            stream.write('    2 & 3 & 6 010 0.0 1.0 0.0, DISCRETE_FUNCTIONS= F_UYY\n')
-            stream.write('    2 & 4 & 6 011 0.0 1.0 1.0, DISCRETE_FUNCTIONS= F_UYZ\n') 
-        elif iload == '12' or iload == 'XZ':
-            # In-plane pure shear
-            stream.write('            1 001 0.0 0.0 0.0\n')
-            stream.write('        3 & 1 001 0.0 0.0 0.0\n')
-            stream.write('        4 & 1 001 0.0 0.0 0.0\n')
-            stream.write('        5 & 1 101 0.0 0.0 0.0\n')      
-            stream.write('    5 & 3 & 1 111 0.0 0.0 0.0\n')
-            stream.write('    5 & 4 & 1 101 0.0 0.0 0.0\n')
-            stream.write('            5 100 0.0 0.0 0.0\n')
-            stream.write('        3 & 5 100 0.0 0.0 0.0\n')
-            stream.write('        4 & 5 100 0.0 0.0 0.0\n')
-            stream.write('            2 001 0.0 0.0 1.0, DISCRETE_FUNCTIONS= F_UZZ\n')
-            stream.write('        3 & 2 001 0.0 0.0 1.0, DISCRETE_FUNCTIONS= F_UZZ\n')
-            stream.write('        4 & 2 001 0.0 0.0 1.0, DISCRETE_FUNCTIONS= F_UZZ\n')
-            stream.write('        5 & 2 001 0.0 0.0 1.0, DISCRETE_FUNCTIONS= F_UZZ\n')        
-            stream.write('    5 & 3 & 2 101 0.0 0.0 1.0, DISCRETE_FUNCTIONS= F_UZZ\n')
-            stream.write('    5 & 4 & 2 101 0.0 0.0 1.0, DISCRETE_FUNCTIONS= F_UZZ\n')
-            stream.write('            6 100 1.0 0.0 0.0, DISCRETE_FUNCTIONS= F_UXX\n')
-            stream.write('        1 & 6 101 1.0 0.0 0.0, DISCRETE_FUNCTIONS= F_UXX\n')
-            stream.write('        2 & 6 101 1.0 0.0 1.0, DISCRETE_FUNCTIONS= F_UXZ\n')
-            stream.write('        3 & 6 100 1.0 0.0 0.0, DISCRETE_FUNCTIONS= F_UXX\n')
-            stream.write('        4 & 6 100 1.0 0.0 0.0, DISCRETE_FUNCTIONS= F_UXX\n')
-            stream.write('    1 & 3 & 6 101 1.0 0.0 0.0, DISCRETE_FUNCTIONS= F_UXX\n')
-            stream.write('    1 & 4 & 6 101 1.0 0.0 0.0, DISCRETE_FUNCTIONS= F_UXX\n')
-            stream.write('    2 & 3 & 6 101 1.0 0.0 1.0, DISCRETE_FUNCTIONS= F_UXZ\n')
-            stream.write('    2 & 4 & 6 101 1.0 0.0 1.0, DISCRETE_FUNCTIONS= F_UXZ\n')
+    elif BCtype == 'Linear':   # F prescribed (without periodicity) - Implicit/Explicty schemes
+        WriteAlyaBCtype2_3d(stream,iload)
+
+    elif BCtype == 'Standard': # U prescribed (without periodicity) - Implicit/Explicit schemes
+        WriteAlyaBCtype3_3d(stream,iload)
+
+    elif BCtype == 'Hybrid':   # U prescribed (w/ periodicity) - Only for Implicit schemes
+        WriteAlyaBCtype4_3d(stream,iload)
         
-    stream.write('  END_CODES\n')
     stream.write('END_BOUNDARY_CONDITIONS\n')
     stream.write('$-------------------------------------------------------------------\n')
     

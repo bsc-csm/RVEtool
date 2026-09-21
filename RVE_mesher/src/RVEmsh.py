@@ -17,7 +17,10 @@ def RVE_msh_start(caseName, mesh_output, gen_output, params):
     h           = params['h']
     c           = params['c']
     nOfLevels   = params['nOfLevels']
-    generateCohesiveElements = params['cohes']
+    try:
+        generateCohesiveElements = bool(params['cohes'])
+    except:
+        generateCohesiveElements = False
 
     if params['domain']=='2D':
         mesher2D(caseName, mesh_output, gen_output, gmshBinFile, gmsh2alya, h,

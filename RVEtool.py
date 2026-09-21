@@ -46,25 +46,48 @@ def runRVEtool(parameters_file):
 
     # RVE solver
     #-------------------------------------------------------------------
-    # Create load case scenarios
-    for iload in params['RVE_solver']['listloads']:
-        outputPath = os.path.join(solve_output, JobName+'-'+iload)
+    listloads = params['RVE_solver']['listloads']
+    try:
+        multiStep = bool(params['RVE_solver']['multiStep'])
+    except:
+        multiStep = False
+    if not multiStep:
+        # Create load case scenarios
+        for iload in params['RVE_solver']['listloads']:
+            outputPath = os.path.join(solve_output, JobName+'-'+iload)
+            if params['RVE_mesher']['domain'] == '2D' and iload in ['11','22','12','XX','YY','XY']:
+                if not os.path.exists(outputPath):
+                    os.makedirs(outputPath)
+                # Run Alya writer
+                RVEsol.RVE_sol_start(JobName, mesh_output, outputPath, iload, listloads,
+                                     params['RVE_mesher'],
+                                     params['RVE_solver'], params['Material'], params['General'])
+            elif params['RVE_mesher']['domain'] == '3D':
+                if not os.path.exists(outputPath):
+                    os.makedirs(outputPath)
+                # Run Alya writer
+                RVEsol.RVE_sol_start(JobName, mesh_output, outputPath, iload, listloads,
+                                     params['RVE_mesher'],
+                                     params['RVE_solver'], params['Material'], params['General'])
+    else:
+        # No load folder (multistep simulation)
+        outputPath = solve_output
+        iload = -1
         if params['RVE_mesher']['domain'] == '2D' and iload in ['11','22','12','XX','YY','XY']:
             if not os.path.exists(outputPath):
                 os.makedirs(outputPath)
             # Run Alya writer
-            RVEsol.RVE_sol_start(JobName, mesh_output, outputPath, iload,
+            RVEsol.RVE_sol_start(JobName, mesh_output, outputPath, iload, listloads,
                                  params['RVE_mesher'],
                                  params['RVE_solver'], params['Material'], params['General'])
         elif params['RVE_mesher']['domain'] == '3D':
             if not os.path.exists(outputPath):
                 os.makedirs(outputPath)
             # Run Alya writer
-            RVEsol.RVE_sol_start(JobName, mesh_output, outputPath, iload,
+            RVEsol.RVE_sol_start(JobName, mesh_output, outputPath, iload, listloads,
                                  params['RVE_mesher'],
                                  params['RVE_solver'], params['Material'], params['General'])
-        else:
-            continue
+        
         
 if __name__=='__main__':
 

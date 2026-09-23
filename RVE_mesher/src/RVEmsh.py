@@ -31,22 +31,25 @@ else:
 
 def RVE_msh_start(caseName, mesh_output, gen_output, params):
 
+    # Check mandatory inputs
+    required_params_mesher = ["gmshBinFile_path","gmsh2alya_path",'h','domain']
+    missing = [key for key in required_params_mesher if key not in params]
+    if missing:
+        raise ValueError(f"Missing mesher input parameter(s): {', '.join(missing)}")
+    
     gmshBinFile = params['gmshBinFile_path']
     gmsh2alya   = params['gmsh2alya_path']
     h           = params['h']
-    c           = params['c']
-    nOfLevels   = params['nOfLevels']
-    try:
-        generateCohesiveElements = bool(params['cohes'])
-    except:
-        generateCohesiveElements = False
-
-    if params['domain']=='2D':
-        mesher2D(caseName, mesh_output, gen_output, gmshBinFile, gmsh2alya, h,
-                 generateCohesiveElements)
-    elif params['domain']=='3D':
-        mesher3D(caseName, mesh_output, gen_output, gmshBinFile, gmsh2alya, h,
-                 c, nOfLevels, generateCohesiveElements)
-    
-
+    domain      = params['domain']
+    c           = params.get('c',1.0)
+    nOfLevels   = params.get('nOfLevels',1)
+                                 
+    if domain =='2D':
+        
+        mesher2D(caseName, mesh_output, gen_output, gmshBinFile, gmsh2alya, h, params)
+        
+    elif domain=='3D':
+        
+        mesher3D(caseName, mesh_output, gen_output, gmshBinFile, gmsh2alya, h, c, nOfLevels, params)
+        
     

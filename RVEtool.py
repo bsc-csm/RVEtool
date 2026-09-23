@@ -1,11 +1,8 @@
 import os
 import yaml
-import shutil
 import argparse
-try:
-    from RVE_gen.rve_generator import RVEgen
-except Exception:
-    print('Reading from existing files ...')
+
+from RVE_gen.src import RVEgen
 from RVE_mesher.src import RVEmsh
 from RVE_solver.src import RVEsol
 import numpy as num
@@ -15,6 +12,7 @@ def runRVEtool(parameters_file):
     with open(parameters_file, 'r') as f:
         params = yaml.safe_load(f)
 
+    print(parameters_file)
     # Case Name
     JobName = params['General']['JobName']
 
@@ -31,15 +29,10 @@ def runRVEtool(parameters_file):
         if not os.path.isdir(dir):
             os.makedirs(dir, exist_ok=True)
 
-    # RVE geometry generator
+    # RVE generator
     #-------------------------------------------------------------------
-    try:
-        RVEgen.RVE_gen_start(JobName, gen_output, params['RVE_gen'])
-    except:
-        file_name_without_ext = os.path.splitext(parameters_file)[0]
-        npz_file = file_name_without_ext + '.npz'
-        shutil.copy(npz_file, gen_output)
-        
+    RVEgen.RVE_gen_start(JobName, gen_output, './examples', params['RVE_gen'])
+    
     # RVE mesher
     #-------------------------------------------------------------------
     RVEmsh.RVE_msh_start(JobName, mesh_output, gen_output, params['RVE_mesher'])

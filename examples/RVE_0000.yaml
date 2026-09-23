@@ -61,6 +61,7 @@ Material:
       hb0: 0.0
       hb1: 0.0
       hb2: 0.0
+      hb3: 0.0
       K1: 2155.15
       K2: 1104.15
       K3: 0.61
@@ -101,6 +102,13 @@ Material:
     etaBK: 1.75
     tauI: 19.0
     tauII: 31.2
+
+###############################################################################
+# RVE generator preferences 
+###############################################################################
+
+RVE_gen:
+  NPZfile: True
     
 ###############################################################################
 # RVE Mesher preferences 
@@ -130,7 +138,8 @@ RVE_solver:
   - '12'
   nlgeom: True
   BCtype: 'Periodic'
-  TimeIntegration: 'Dynamic'
+  TimeIntegration:
+    scheme: 'Implicit'
   matModel: 'Nguyen'        # Elastic, Harli, Melro or Nguyen
   eps: 1.0e-02
   tf: 1.0

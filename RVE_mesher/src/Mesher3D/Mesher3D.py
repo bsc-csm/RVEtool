@@ -62,11 +62,15 @@ else:
     def verbosityPrint(str):
         pass
 
-def mesher3D(caseName, mesh_output, gen_output, gmshBinFile, gmsh2alya, h, c, nOfLevels, generateCohesiveElements):
+def mesher3D(caseName, mesh_output, gen_output, gmshBinFile, gmsh2alya, h, c, nOfLevels, params_msh):
     
     # Get the start time
     t1 = time.time()
 
+    # <RVEtool:private>
+    generateCohesiveElements = params_msh.get('cohes',False)
+    # </RVEtool:private>
+    
     RVE = numpy.load(os.path.join(gen_output, caseName+'.npz')) 
 
     scriptFile = os.path.join(mesh_output, caseName+'.geo')

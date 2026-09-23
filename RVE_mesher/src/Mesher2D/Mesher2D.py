@@ -37,15 +37,17 @@ from RVE_mesher.src.Writers.WriteAlyaSet import writeAlyaSet
 from RVE_mesher.src.Writers.WriteAlyaMat import rewriteAlyaMat
 from RVE_mesher.src.Writers.WriteAlyaSet import writeAlyaSet, writeAlyaSetMat
 
-from RVE_mesher.src.MeshOperations import \
-    RemoveOuterElements, \
-    DetectMaterials, \
-    DetectInterfaces, \
-    GlobalMeshFaces, \
-    AddCohesiveElements, \
-    PeriodicBoundaryConditions, \
-    ObtainBoundaryFaces, \
-    Set2DBoundaries
+from RVE_mesher.src.MeshOperations import RemoveOuterElements
+from RVE_mesher.src.MeshOperations import DetectMaterials
+from RVE_mesher.src.MeshOperations import DetectInterfaces
+from RVE_mesher.src.MeshOperations import GlobalMeshFaces
+from RVE_mesher.src.MeshOperations import PeriodicBoundaryConditions
+from RVE_mesher.src.MeshOperations import ObtainBoundaryFaces
+from RVE_mesher.src.MeshOperations import Set2DBoundaries
+
+# <RVEtool:private>
+from RVE_mesher.src.MeshOperations import AddCohesiveElements
+# </RVEtool:private>
 
 import numpy
 import os
@@ -78,7 +80,7 @@ def joinPeriodicBoundaryConditions(e42_i, e31_i, v41_i, v42_i, v43_i):
 
     return pbc_i
 
-def mesher2D(caseName, mesh_output, gen_output, gmshBinFile, gmsh2alya, h, generateCohesiveElements):
+def mesher2D(caseName, mesh_output, gen_output, gmshBinFile, gmsh2alya, h, params_msh):
     """
     Boundary conditions:
 
@@ -120,6 +122,10 @@ def mesher2D(caseName, mesh_output, gen_output, gmshBinFile, gmsh2alya, h, gener
     # Get the start time
     t1 = time.time()
 
+    # <RVEtool:private>
+    generateCohesiveElements = params_msh.get('cohes',False)
+    # </RVEtool:private>
+
     RVE = numpy.load(os.path.join(gen_output, caseName+'.npz')) 
 
     scriptFile = os.path.join(mesh_output, caseName+'.geo')
@@ -146,13 +152,15 @@ def mesher2D(caseName, mesh_output, gen_output, gmshBinFile, gmsh2alya, h, gener
 
     verbosityPrint('Obtaining global faces...')
     faces_ef, e_fe, markedFaces_f, interfaces_f = GlobalMeshFaces.globalMeshFaces(T_ei, T_fi)
-   
+
+    # <RVEtool:private>
     if generateCohesiveElements:
         verbosityPrint('Adding cohesive elements...')
         x_id, T_ei, type_e = AddCohesiveElements.addCohesiveElements(x_id, T_ei, T_fi, faces_ef, e_fe,
                                                                      markedFaces_f, interfaces_f)
         verbosityPrint('Obtaining new boundary faces...')
         T_fi = ObtainBoundaryFaces.obtainBoundaryFaces(T_ei)
+    # </RVEtool:private>
     
     verbosityPrint('Classifying boundary faces...')
     b1_f, b2_f, b3_f, b4_f = DetectInterfaces.detectInterfaces(x_id, T_fi, a, b)
@@ -175,8 +183,11 @@ def mesher2D(caseName, mesh_output, gen_output, gmshBinFile, gmsh2alya, h, gener
     nOfElements = T_ei.shape[0]
 
     verbosityPrint('Writing extra Alya mesh files...')
+
+    # </RVEtool:private>
     if generateCohesiveElements:
         writeElementType(os.path.join(mesh_output, caseName+'.cha.dat'), type_e, 1)
+    # </RVEtool:private>
 
     writeElementLocalDirections(os.path.join(mesh_output, caseName+'.fie.dat'), nOfElements)
 
@@ -185,14 +196,18 @@ def mesher2D(caseName, mesh_output, gen_output, gmshBinFile, gmsh2alya, h, gener
 
     writePeriodicConditions(os.path.join(mesh_output, caseName+'.per.dat'), pbcs_i)
 
+    # </RVEtool:private>
     if generateCohesiveElements:
         matlist = readAlyaMat(f'{os.path.join(mesh_output, caseName)}.mat.dat')
         rewriteAlyaMat(f'{os.path.join(mesh_output, caseName)}.mat.dat', matlist)
-        
-    writeAlyaSet(os.path.join(mesh_output, caseName+'.set.dat'), nOfElements)
-    writeAlyaSetMat(os.path.join(mesh_output, caseName),f'{os.path.join(mesh_output, caseName)}.set.dat',generateCohesiveElements)
-
+    # </RVEtool:private>
     
+    writeAlyaSet(os.path.join(mesh_output, caseName+'.set.dat'), nOfElements)
+    
+    # <RVEtool:private>
+    writeAlyaSetMat(os.path.join(mesh_output, caseName),f'{os.path.join(mesh_output, caseName)}.set.dat',generateCohesiveElements)
+    # <RVEtool:private>
+
     verbosityPrint('Done!')
 
     t3 = time.time()

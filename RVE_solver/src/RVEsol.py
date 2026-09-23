@@ -27,8 +27,8 @@ from RVE_solver.src.Readers.ReadAlyaGeo import readAlyaGeo
 from RVE_solver.src.Writers.WriteAlyaDat import writeAlyaDat
 from RVE_solver.src.Writers.WriteAlyaKer import writeAlyaKer
 from RVE_solver.src.Writers.WriteAlyaDom import writeAlyaDom
-from RVE_solver.src.Writers.WriteAlyaSld import writeAlyaSld3D
-from RVE_solver.src.Writers.WriteAlyaSld import writeAlyaSld2D
+from RVE_solver.src.Writers.WriteAlyaSld3d import writeAlyaSld3D
+from RVE_solver.src.Writers.WriteAlyaSld2d import writeAlyaSld2D
 from RVE_solver.src.Writers.WriteAlyaPos import writeAlyaPos
 from RVE_solver.src.Writers.WriteJob import writeJobNO4, writeJobMN5
 from RVE_solver.src.Writers.WritePos import writeScriptPlot, writeScriptPlot2

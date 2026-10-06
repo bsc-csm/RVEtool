@@ -1,0 +1,15 @@
+# Files/directories that must never be included in the public repository
+exclude:
+  - private
+  - output
+  - __pycache__
+  - public_export.yml
+  - utils/publish_public.py
+
+# Directory where the sanitized repository is generated locally
+output_directory: build/public
+
+# Private block markers
+markers:
+  begin: "# <RVEtool:private>"
+  end: "# </RVEtool:private>"

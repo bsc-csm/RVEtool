@@ -1,11 +1,10 @@
 import os
+import shutil
 import yaml
 import argparse
 
-from RVE_gen.src import RVEgen
 from RVE_mesher.src import RVEmsh
 from RVE_solver.src import RVEsol
-import numpy as num
 
 def runRVEtool(parameters_file):
     # Load configuration file
@@ -15,6 +14,18 @@ def runRVEtool(parameters_file):
     print(parameters_file)
     # Case Name
     JobName = params['General']['JobName']
+    if not params.get('RVE_gen', {}).get('NPZfile', True):
+        raise ValueError('RVEtool requires an existing NPZ geometry. Set RVE_gen.NPZfile to true.')
+
+    input_dir = os.path.dirname(os.path.abspath(parameters_file))
+    npz_name = JobName + '.npz'
+    npz_source = os.path.join(input_dir, npz_name)
+    if not os.path.isfile(npz_source):
+        # RVEdoe stages the geometry in this directory before calling RVEtool.
+        staged_source = os.path.join(input_dir, JobName, 'gen', npz_name)
+        if not os.path.isfile(staged_source):
+            raise FileNotFoundError(f'RVE geometry file not found: {npz_source}')
+        npz_source = staged_source
 
     # Output folder to store gen, msh and solve of given case
     outputPath = params['General']['output_path']
@@ -29,9 +40,10 @@ def runRVEtool(parameters_file):
         if not os.path.isdir(dir):
             os.makedirs(dir, exist_ok=True)
 
-    # RVE generator
-    #-------------------------------------------------------------------
-    RVEgen.RVE_gen_start(JobName, gen_output, './examples', params['RVE_gen'])
+    # Stage the existing geometry for the mesher.
+    npz_destination = os.path.join(gen_output, npz_name)
+    if not os.path.exists(npz_destination) or not os.path.samefile(npz_source, npz_destination):
+        shutil.copy(npz_source, npz_destination)
     
     # RVE mesher
     #-------------------------------------------------------------------

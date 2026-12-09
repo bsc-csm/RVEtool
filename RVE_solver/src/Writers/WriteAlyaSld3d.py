@@ -150,10 +150,10 @@ def writeAlyaSld3D(file, filename, dash_iload, kfl_coh, nmate, iload, lx, ly, lz
     if not isinstance(time_integration, dict):
         raise TypeError("'TimeIntegration' must be a dictionary")
     scheme = str(time_integration.get("scheme", "Implicit"))
-    analysis = str(params_solver.get('TimeIntegration',,{}).get('analysis','Dynamic'))
+    analysis = str(time_integration.get('analysis', 'Dynamic'))
     vecto =  params_solver.get('vecto',True)
     BCtype = params_solver.get('BCtype','Periodic')
-    nlgeom = params_solver.get('nlgeom',False))
+    nlgeom = params_solver.get('nlgeom', False)
     try:
         moderateDissipation = bool(params_solver['TimeIntegration']['moderateDissipation'])
     except:

@@ -352,16 +352,17 @@ def writeAlyaSld2D(file, filename, dash_iload, kfl_coh, nmate, iload, lx, ly, lz
     if kfl_coh == True:
         stream.write('    DCOHE\n')
     stream.write('  END_ELEMENT_SET\n')
-    stream.write('  MICROMECHANICS: ON\n')
-    stream.write('     DROP_PERCENTAGE= 10\n')
-    if iload == '22' or iload == 'XX' or iload == '22c' or iload == 'XXc':
-        icom = 1
-    if iload == '33' or iload == 'YY' or iload == '33c' or iload == 'YYc':
-        icom = 2
-    if iload == '12' or iload == '12s' or iload == '12p' or iload == 'XZ':
-        icom = 3
-    stream.write(f'     STRESS={icom}\n')
-    stream.write('  END_MICROMECHANICS\n')
+    if kfl_dama:
+        stream.write('  MICROMECHANICS: ON\n')
+        stream.write('     DROP_PERCENTAGE= 10\n')
+        if iload == '22' or iload == 'XX' or iload == '22c' or iload == 'XXc':
+            icom = 1
+        if iload == '33' or iload == 'YY' or iload == '33c' or iload == 'YYc':
+            icom = 2
+        if iload == '12' or iload == '12s' or iload == '12p' or iload == 'XZ':
+            icom = 3
+        stream.write(f'     STRESS={icom}\n')
+        stream.write('  END_MICROMECHANICS\n')
     stream.write('  MESSAGE_LIVE: OFF\n')
     stream.write('END_OUTPUT_&_POST_PROCESS\n')
     stream.write('$-------------------------------------------------------------------\n')

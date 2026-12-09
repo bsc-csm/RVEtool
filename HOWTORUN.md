@@ -26,6 +26,49 @@ python3 RVEtool.py --exp-file=./examples/RVE_0000.yaml
 The mesh and six sets of Alya inputs are written to `output/RVE_0000/`.
 Run the Alya jobs separately on the target system.
 
+## Create an NPZ geometry file
+
+The archive describes the rectangular cross-section in the xy-plane.
+For a 3D case, RVEtool extrudes this section using `RVE_mesher.c` and
+`RVE_mesher.nOfLevels` from the YAML. Save these three case-sensitive keys
+with NumPy:
+
+| Key | Format | Meaning |
+| --- | --- | --- |
+| `a` | Positive numeric scalar | Cell width along `x`, from 0 to `a`. |
+| `b` | Positive numeric scalar | Cell height along `y`, from 0 to `b`. |
+| `Fibre_pos` | Numeric array of shape `(N, 6)` | One row per circular fibre or periodic image. |
+
+Use rows of the form `[0, x_center, y_center, 0, phase_index, radius]`.
+The first and fourth entries are unused by the current mesher. Set
+`phase_index` to 0 for the fibre material used in the bundled examples.
+The mesher uses `phase_index + 1` as its internal material label for
+elements inside that circle, with 0 reserved for the matrix. Use the same
+length unit for the cell dimensions, centre coordinates, radii, and the
+YAML mesh lengths `h` and `c`.
+
+For example, create a cell with one interior fibre:
+
+```python
+import numpy as np
+
+a = b = 0.035
+fibres = np.array([[0, 0.0175, 0.0175, 0, 0, 0.003]], dtype=float)
+np.savez("SingleFibre.npz", a=a, b=b, Fibre_pos=fibres)
+```
+
+Save `SingleFibre.npz` beside your YAML and set `General.JobName` to
+`SingleFibre`. You can start from `examples/RVE_0000.yaml` for the
+remaining settings. The bundled archives contain additional metadata keys
+that are unused by the mesher.
+
+For a periodic layout, include a translated copy of any fibre that crosses a
+cell edge. For example, a fibre centred at `(0.001, 0.0175)` with radius
+`0.003` crosses the left edge. For `a = 0.035`, add a row with centre
+`(0.036, 0.0175)` and the same radius and phase index. If a fibre crosses
+two adjacent edges, include the two edge translations and the diagonal
+translation. RVEtool uses the circle rows supplied in the archive.
+
 ## Existing DoE
 
 RVEtool has also the capability to convert and existing DoE containing existing drawings (.npz files) and `YAML` configuration files. The main file is `RVEdoe.py` and the commands are the following:

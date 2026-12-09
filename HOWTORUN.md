@@ -1,6 +1,8 @@
 ## General usage
 
-The repository contains a main file named as `RVEtool.py` which loads a `YAML file`c containing all the user inputs necessary for the generation, meshing and resolution of the micromechanical model. The command to run the RVEtool is:
+`RVEtool.py` reads a YAML configuration, meshes existing NPZ geometry, and
+writes Alya inputs. Place `<JobName>.npz` next to the YAML, where `JobName`
+is set under `General`. Run from the repository root:
 
 ```
 python3 RVEtool.py --exp-file=[Full path of the RVEtool]/jobName.yaml
@@ -14,13 +16,15 @@ python3 RVEtool.py -e [Full path of the RVEtool]/jobName.yaml
 
 **Example:** RVE_0000
 
-This example can be found in `/examples/` folder. Note that this example has an `output_path: output`, so the model will be generated in a folder with this name.
+This example includes its NPZ file in `examples/`. Install the command-line
+tools listed in [How to Install RVEtool](HOWTOINSTALL.md), then run:
 
 ```
 python3 RVEtool.py --exp-file=./examples/RVE_0000.yaml
 ```
 
-A new folder named as `output` will be created with all the samples.
+The mesh and six sets of Alya inputs are written to `output/RVE_0000/`.
+Run the Alya jobs separately on the target system.
 
 ## Existing DoE
 

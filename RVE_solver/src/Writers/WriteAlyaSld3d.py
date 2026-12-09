@@ -380,8 +380,8 @@ def writeAlyaSld3D(file, filename, dash_iload, kfl_coh, nmate, iload, lx, ly, lz
     if kfl_coh:
         stream.write('    DCOHE\n')
     stream.write('  END_ELEMENT_SET\n')
-    if kfl_dama:
-        stream.write('  MICROMECHANICS: ON\n')
+    stream.write('  MICROMECHANICS: ON\n')
+    if kfl_dama == True: 
         stream.write('    DROP_PERCENTAGE= 10\n')
         if iload == '11' or iload == 'ZZ' or iload == '11c' or iload == 'ZZc':
             icom = 3
@@ -396,7 +396,7 @@ def writeAlyaSld3D(file, filename, dash_iload, kfl_coh, nmate, iload, lx, ly, lz
         if iload == '12' or iload == '12s' or iload == '12p' or iload == 'XZ':
             icom = 5
         stream.write(f'    STRESS= {icom}\n')
-        stream.write('  END_MICROMECHANICS\n')
+    stream.write('  END_MICROMECHANICS\n')
     stream.write('  MESSAGE_LIVE: ON\n')
     stream.write('END_OUTPUT_&_POST_PROCESS\n')
     stream.write('$-------------------------------------------------------------------\n')

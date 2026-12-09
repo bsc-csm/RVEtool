@@ -1,0 +1,10 @@
+site_name: RVEtool
+site_description: Prepare Alya RVE models from NumPy geometry archives.
+docs_dir: docs/_source
+theme: readthedocs
+nav:
+  - Overview: README.md
+  - Installation: HOWTOINSTALL.md
+  - Running RVEtool: HOWTORUN.md
+  - Reference: DOCUMENTATION.md
+  - Changelog: CHANGELOG.md

@@ -13,3 +13,17 @@ The main features of the RVEtool are described [here](DOCUMENTATION.md).
 
 * [How to Install RVEtool](HOWTOINSTALL.md)
 * [How to Run RVEtool](HOWTORUN.md)
+
+## Build the documentation locally
+
+From the repository root, install the documentation dependencies and serve
+the site:
+
+```sh
+python3 -m pip install -r docs/requirements.txt
+sh docs/stage.sh
+python3 -m mkdocs serve
+```
+
+Run `sh docs/stage.sh` again after editing the source guides. To check the
+site before publishing, run `python3 -m mkdocs build --strict`.

@@ -98,7 +98,7 @@ def runRVEtool(parameters_file):
         # No load folder (multistep simulation)
         outputPath = solve_output
         iload = -1
-        if params['RVE_mesher']['domain'] == '2D' and iload in ['11','22','12','XX','YY','XY']:
+        if params['RVE_mesher']['domain'] == '2D':
             if not os.path.exists(outputPath):
                 os.makedirs(outputPath)
             # Run Alya writer

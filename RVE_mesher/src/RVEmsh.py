@@ -29,14 +29,19 @@ else:
     def verbosityPrint(str):
         pass
 
-def RVE_msh_start(caseName, mesh_output, gen_output, params):
-
-    # Check mandatory inputs
+def validate_mesher_params(params):
     required_params_mesher = ["gmshBinFile_path","gmsh2alya_path",'h','domain']
     missing = [key for key in required_params_mesher if key not in params]
     if missing:
         raise ValueError(f"Missing mesher input parameter(s): {', '.join(missing)}")
-    
+
+    domain = params['domain']
+    if domain not in ('2D', '3D'):
+        raise ValueError(f"Invalid mesher domain {domain!r}. Expected '2D' or '3D'.")
+
+
+def RVE_msh_start(caseName, mesh_output, gen_output, params):
+    validate_mesher_params(params)
     gmshBinFile = params['gmshBinFile_path']
     gmsh2alya   = params['gmsh2alya_path']
     h           = params['h']

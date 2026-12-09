@@ -1,7 +1,4 @@
-# MacOS files
-
-# General
-
+# macOS files
 .DS_Store
 .AppleDouble
 .LSOverride
@@ -11,11 +8,11 @@ __pycache__/
 *.py[cod]
 *$py.class
 
-# C extensions
-*.so
-
 # Public repository export
 /build/
+
+# output folder
+/output/
 
 # Distribution / packaging
 .Python

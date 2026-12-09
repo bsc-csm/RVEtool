@@ -18,6 +18,7 @@
 #  along with RVEtool. If not, see <https://www.gnu.org/licenses/>.
 #
 import shutil
+import subprocess
 
 import time
 
@@ -80,7 +81,7 @@ def mesher3D(caseName, mesh_output, gen_output, gmshBinFile, gmsh2alya, h, c, nO
     gmshMesher(RVE, h, scriptFile, mshFile)
 
     verbosityPrint('Running gmsh...')
-    os.system(f'{gmshBinFile} {scriptFile} -v 0 -')
+    subprocess.run([gmshBinFile, scriptFile, '-v', '0', '-'], check=True)
 
     verbosityPrint('Reading mesh file...')
     x_id, T_ei, T_fi = readMesh(mshFile)
@@ -132,7 +133,11 @@ def mesher3D(caseName, mesh_output, gen_output, gmshBinFile, gmsh2alya, h, c, nO
     t2 = time.time()
 
     verbosityPrint('Converting mesh to Alya format...')
-    os.system(f'{gmsh2alya} {os.path.join(mesh_output, caseName)}_3d --bulkcodes --bcs=boundaries --out {os.path.join(mesh_output, caseName)}')
+    output_base = os.path.join(mesh_output, caseName)
+    subprocess.run(
+        [gmsh2alya, output_base + '_3d', '--bulkcodes', '--bcs=boundaries', '--out', output_base],
+        check=True,
+    )
 
     nOf3dElements = T3d_ei.shape[0]
 

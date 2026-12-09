@@ -150,10 +150,10 @@ def writeAlyaSld3D(file, filename, dash_iload, kfl_coh, nmate, iload, lx, ly, lz
     if not isinstance(time_integration, dict):
         raise TypeError("'TimeIntegration' must be a dictionary")
     scheme = str(time_integration.get("scheme", "Implicit"))
-    analysis = str(params_solver.get('TimeIntegration',,{}).get('analysis','Dynamic'))
+    analysis = str(time_integration.get('analysis', 'Dynamic'))
     vecto =  params_solver.get('vecto',True)
     BCtype = params_solver.get('BCtype','Periodic')
-    nlgeom = params_solver.get('nlgeom',False))
+    nlgeom = params_solver.get('nlgeom', False)
     try:
         moderateDissipation = bool(params_solver['TimeIntegration']['moderateDissipation'])
     except:
@@ -181,23 +181,23 @@ def writeAlyaSld3D(file, filename, dash_iload, kfl_coh, nmate, iload, lx, ly, lz
     stream.write('$\n')
     stream.write('$   D            C\n') 
     stream.write('$    o----------o          o----------o\n')        
-    stream.write('$    |\         |\         |\         |\ \n')      
-    stream.write('$    | \        | \        | \    4   | \ \n')   
-    stream.write('$    |  \ H     |  \ G     |  \  5    |  \ \n')
+    stream.write('$    |\\         |\\         |\\         |\\ \n')
+    stream.write('$    | \\        | \\        | \\    4   | \\ \n')
+    stream.write('$    |  \\ H     |  \\ G     |  \\  5    |  \\ \n')
     stream.write('$    |   o------+---o      |   o------+---o\n')
     stream.write('$    |   |      |   |      | 1 |      | 2 |\n')
     stream.write('$    o---+------o   |      o---+------o   |\n')
-    stream.write('$   A \  |     B \  |       \  |    6  \  |\n')
-    stream.write('$      \ |        \ |        \ |   3    \ |\n')
-    stream.write('$       \|         \|         \|         \|\n')
+    stream.write('$   A \\  |     B \\  |       \\  |    6  \\  |\n')
+    stream.write('$      \\ |        \\ |        \\ |   3    \\ |\n')
+    stream.write('$       \\|         \\|         \\|         \\|\n')
     stream.write('$        o----------o          o----------o\n')
     stream.write('$       E            F\n')
     stream.write('$   ^ y\n')
     stream.write('$   |\n')
     stream.write('$   |      x\n')
     stream.write('$   o----->\n')
-    stream.write('$    \ \n')
-    stream.write('$    _\/ z\n')
+    stream.write('$    \\ \n')
+    stream.write('$    _\\/ z\n')
     stream.write('$\n')
     stream.write('$   CODE 1: LEFT,  X= 0\n')
     stream.write('$   CODE 2: RIGHT, X= lx\n')
@@ -381,20 +381,21 @@ def writeAlyaSld3D(file, filename, dash_iload, kfl_coh, nmate, iload, lx, ly, lz
         stream.write('    DCOHE\n')
     stream.write('  END_ELEMENT_SET\n')
     stream.write('  MICROMECHANICS: ON\n')
-    stream.write('    DROP_PERCENTAGE= 10\n')
-    if iload == '11' or iload == 'ZZ' or iload == '11c' or iload == 'ZZc':
-        icom = 3
-    if iload == '22' or iload == 'XX' or iload == '22c' or iload == 'XXc':
-        icom = 1
-    if iload == '33' or iload == 'YY' or iload == '33c' or iload == 'YYc':
-        icom = 2
-    if iload == '23' or iload == '23s' or iload == '23p' or iload == 'XY':
-        icom = 4
-    if iload == '13' or iload == '13s' or iload == '13p' or iload == 'YZ':
-        icom = 6
-    if iload == '12' or iload == '12s' or iload == '12p' or iload == 'XZ':
-        icom = 5
-    stream.write(f'    STRESS= {icom}\n')
+    if kfl_dama == True: 
+        stream.write('    DROP_PERCENTAGE= 10\n')
+        if iload == '11' or iload == 'ZZ' or iload == '11c' or iload == 'ZZc':
+            icom = 3
+        if iload == '22' or iload == 'XX' or iload == '22c' or iload == 'XXc':
+            icom = 1
+        if iload == '33' or iload == 'YY' or iload == '33c' or iload == 'YYc':
+            icom = 2
+        if iload == '23' or iload == '23s' or iload == '23p' or iload == 'XY':
+            icom = 4
+        if iload == '13' or iload == '13s' or iload == '13p' or iload == 'YZ':
+            icom = 6
+        if iload == '12' or iload == '12s' or iload == '12p' or iload == 'XZ':
+            icom = 5
+        stream.write(f'    STRESS= {icom}\n')
     stream.write('  END_MICROMECHANICS\n')
     stream.write('  MESSAGE_LIVE: ON\n')
     stream.write('END_OUTPUT_&_POST_PROCESS\n')

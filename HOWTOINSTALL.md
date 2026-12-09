@@ -1,43 +1,26 @@
-# How to Install RVEtool
+# Install RVEtool for existing NPZ geometry
 
-## Pre-requisites
+Clone the repository and install the Python dependencies from its root:
 
-*Step 1:* Install Python3.0
-- Download [Python](https://www.python.org).
-- After its installation, open Terminal (macOS) or Command prompt (Windows) and go to the root of the folder and type the following command:
-
-```pip
-python -m pip install -r requirements.txt
+```sh
+git clone https://gitlab.bsc.es/csm/rvetool.git
+cd rvetool
+python3 -m pip install -r requirements.txt
 ```
 
-*Step 2:* Install Gmsh
-- Download [Gmsh](https://gmsh.info)  software. 
-- Double-click the downloaded file and follow the installation wizard to finish the installation.
-- Add this in your `PATH`:
-```gmsh
-export PATH=`gmsh_path:$PATH
+The bundled NPZ example uses Gmsh and the `gmsh2alya.pl` converter from
+`Utils/user` in an Alya checkout. Install [Gmsh](https://gmsh.info), make both
+commands available on `PATH`, and ensure Perl is installed for the converter.
+For example, in a POSIX shell, replace these directory paths with yours:
+
+```sh
+export PATH="/path/to/gmsh/bin:/path/to/alya/Utils/user:$PATH"
+command -v gmsh gmsh2alya.pl perl
 ```
 
-## Download RVEtool
+You can also set `RVE_mesher.gmshBinFile_path` and
+`RVE_mesher.gmsh2alya_path` in the YAML to the executable paths on your machine.
+Existing NPZ geometry can be used without initializing the private generator
+submodule.
 
-To download or clone RVEtool you can do it from the website of the repository or through the command line:
-
-*Step 1:* Download
-
-Using ssh:
-```ssh
-git@gitlab-internal.bsc.es:csm/rvetool.git
-```
-
-Using https:
-```https
-https://gitlab.bsc.es/csm/rvetool.git
-```
-
-*Step 2:* Update submodules
-
-RVEtool uses a specific RVE generator not available as opensource. Source code can be shared with permission from the owner. Submodules are updated with the following command:
-
-```submodule
-git submodule update --init --recursive
-```
+See [How to Run RVEtool](HOWTORUN.md) for the bundled example.

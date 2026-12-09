@@ -14,6 +14,7 @@ def runRVEtool(parameters_file):
     print(parameters_file)
     # Case Name
     JobName = params['General']['JobName']
+    RVEmsh.validate_mesher_params(params['RVE_mesher'])
     if not params.get('RVE_gen', {}).get('NPZfile', True):
         raise ValueError('RVEtool requires an existing NPZ geometry. Set RVE_gen.NPZfile to true.')
 

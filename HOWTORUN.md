@@ -1,8 +1,10 @@
 ## General usage
 
 `RVEtool.py` reads a YAML configuration, meshes existing NPZ geometry, and
-writes Alya inputs. Place `<JobName>.npz` next to the YAML, where `JobName`
-is set under `General`. Run from the repository root:
+writes Alya inputs. Set `RVE_gen.NPZ_name` to the input archive's filename,
+including `.npz`. Relative names are resolved from the YAML directory.
+If you omit it, RVEtool looks for `<JobName>.npz`, where `JobName` is set
+under `General`. Run from the repository root:
 
 ```
 python3 RVEtool.py --exp-file=[Full path of the RVEtool]/jobName.yaml
@@ -14,17 +16,24 @@ or
 python3 RVEtool.py -e [Full path of the RVEtool]/jobName.yaml
 ```
 
-**Example:** RVE_0000
+### RVE_0000 examples
 
-This example includes its NPZ file in `examples/`. Install the command-line
-tools listed in [How to Install RVEtool](HOWTOINSTALL.md), then run:
+All four configurations set `RVE_gen.NPZ_name: RVE_0000.npz`. Install the
+command-line tools listed in [How to Install RVEtool](HOWTOINSTALL.md),
+then run any of the following from the repository root.
 
 ```
-python3 RVEtool.py --exp-file=./examples/RVE_0000.yaml
+python3 RVEtool.py -e examples/RVE_0000_2d_multi_load.yaml
+python3 RVEtool.py -e examples/RVE_0000_2d_separate_load.yaml
+python3 RVEtool.py -e examples/RVE_0000_3d_multi_load.yaml
+python3 RVEtool.py -e examples/RVE_0000_3d_separate_load.yaml
 ```
 
-The mesh and six sets of Alya inputs are written to `output/RVE_0000/`.
-Run the Alya jobs separately on the target system.
+Each configuration writes to `output/<YAML basename>/RVE_0000/`.
+The separate-load configurations write one Alya input set per load,
+with three sets in 2D and six in 3D. Each multi-load configuration
+writes one input set containing a sequence of load states. Run the
+Alya jobs separately on the target system.
 
 ## Create an NPZ geometry file
 
@@ -58,7 +67,7 @@ np.savez("SingleFibre.npz", a=a, b=b, Fibre_pos=fibres)
 ```
 
 Save `SingleFibre.npz` beside your YAML and set `General.JobName` to
-`SingleFibre`. You can start from `examples/RVE_0000.yaml` for the
+`SingleFibre`. You can start from `examples/RVE_0000_3d_separate_load.yaml` for the
 remaining settings. The bundled archives contain additional metadata keys
 that are unused by the mesher.
 

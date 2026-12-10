@@ -53,7 +53,7 @@ def WriteAlyaKerFuncBCtype1and2_2d(stream, scheme, iload, tf, eps):
             stream.write(f'        {tf:1.5f}  0.0 0.0 0.0 {-eps:1.5e}\n')
         stream.write('      END_SHAPE_DEFINITION\n')
         stream.write('    END_FUNCTIONS\n')
-    elif iload == '12p' or iload == 'XYp':
+    elif iload in ('12', 'XY', '12p', 'XYp'):
         stream.write('    TOTAL_NUMBER= 1\n')
         stream.write('    FUNCTIONS=  DGRAD, DIMENSIONS= 4\n')
         if scheme == 'Explicit':
@@ -102,11 +102,12 @@ def WriteAlyaKerFuncBCtype1and2all_2d(stream, listloads, tf, tinc, eps):
     stream.write('        0.0  0.0 0.0 0.0 0.0\n')
     tm = 0.
     for iload in listloads:
+        tm += tinc
         if iload == '11' or iload == 'XX' or iload == '11c' or iload == 'XXc':
             stream.write(f'        {tm:1.5f}  {eps:1.5e} 0.0 0.0 0.0\n')
         elif iload == '22' or iload == 'YY' or  iload == '22' or iload == 'YY':
             stream.write(f'        {tm:1.5f}  0.0 0.0 0.0 {eps:1.5e}\n')
-        elif iload == '12p' or iload == 'XYp':
+        elif iload in ('12', 'XY', '12p', 'XYp'):
             stream.write(f'        {tm:1.5f}  0.0 {eps:1.5e} {eps:1.5e} 0.0\n')
         elif iload == '12s' or iload == 'XYs':
             stream.write(f'        {tm:1.5f}  0.0 {eps:1.5e} 0.0 0.0\n')

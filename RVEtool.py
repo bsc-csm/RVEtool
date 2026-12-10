@@ -34,16 +34,17 @@ def runRVEtool(parameters_file):
     # Case Name
     JobName = params['General']['JobName']
     RVEmsh.validate_mesher_params(params['RVE_mesher'])
-    if not params.get('RVE_gen', {}).get('NPZfile', True):
+    geometry = params.get('RVE_gen', {})
+    if not geometry.get('NPZfile', True):
         raise ValueError('RVEtool requires an existing NPZ geometry. Set RVE_gen.NPZfile to true.')
 
     input_dir = os.path.dirname(os.path.abspath(parameters_file))
     npz_name = JobName + '.npz'
-    npz_source = os.path.join(input_dir, npz_name)
+    npz_source = os.path.join(input_dir, geometry.get('NPZ_name', npz_name))
     if not os.path.isfile(npz_source):
         # RVEdoe stages the geometry in this directory before calling RVEtool.
         staged_source = os.path.join(input_dir, JobName, 'gen', npz_name)
-        if not os.path.isfile(staged_source):
+        if 'NPZ_name' in geometry or not os.path.isfile(staged_source):
             raise FileNotFoundError(f'RVE geometry file not found: {npz_source}')
         npz_source = staged_source
 

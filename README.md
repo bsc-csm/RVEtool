@@ -19,7 +19,7 @@ The main features of the RVEtool are described [here](DOCUMENTATION.md).
 ## Run the tests
 
 ```sh
-python3 -m pip install -r requirements-dev.txt
+python3 -m pip install -r requirements.txt
 python3 -m pytest -ra tests/unit
 python3 -m pytest -ra tests/examples
 ```

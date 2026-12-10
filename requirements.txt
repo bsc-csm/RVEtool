@@ -1,2 +1,6 @@
 numpy>=1.22.3
 PyYAML
+
+# Tests and coverage
+pytest
+coverage>=7.10

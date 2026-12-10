@@ -1,3 +1,0 @@
--r requirements.txt
-pytest
-coverage>=7.10

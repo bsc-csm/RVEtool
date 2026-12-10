@@ -1,0 +1,44 @@
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS && $CI_PIPELINE_SOURCE == "push"'
+      when: never
+    - if: '$CI_COMMIT_BRANCH'
+
+stages:
+  - unit
+  - examples
+
+.pytest:
+  image: python:3.12
+  before_script:
+    - python -m pip install -r requirements-dev.txt
+
+pytest:unit:
+  extends: .pytest
+  stage: unit
+  script:
+    - COVERAGE_FILE=.coverage.unit python -m coverage run -m pytest -ra tests/unit --junitxml=pytest-unit.xml
+  artifacts:
+    when: always
+    paths:
+      - .coverage.unit.*
+    reports:
+      junit: pytest-unit.xml
+
+pytest:examples:
+  extends: .pytest
+  stage: examples
+  script:
+    - COVERAGE_FILE=.coverage.examples python -m coverage run -m pytest -ra tests/examples -m "not integration" --junitxml=pytest-examples.xml
+    - python -m coverage combine
+    - python -m coverage report
+    - python -m coverage xml
+  coverage: '/^TOTAL\s+\d+\s+\d+\s+(\d+(?:\.\d+)?)%/'
+  artifacts:
+    when: always
+    reports:
+      junit: pytest-examples.xml
+      coverage_report:
+        coverage_format: cobertura
+        path: coverage.xml

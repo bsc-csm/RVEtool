@@ -8,8 +8,8 @@ cd rvetool
 python3 -m pip install -r requirements.txt
 ```
 
-The bundled NPZ example uses Gmsh and the `gmsh2alya.pl` converter from
-`Utils/user` in an Alya checkout. Install [Gmsh](https://gmsh.info), make both
+Meshing an NPZ and writing Alya inputs requires Gmsh and the `gmsh2alya.pl`
+converter from `Utils/user` in an Alya checkout. Install [Gmsh](https://gmsh.info), make both
 commands available on `PATH`, and ensure Perl is installed for the converter.
 For example, in a POSIX shell, replace these directory paths with yours:
 

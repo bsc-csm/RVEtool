@@ -1,0 +1,14 @@
+[run]
+source = .
+relative_files = True
+patch = subprocess
+omit =
+    docs/*
+    tests/*
+    utils/*
+    workflows/*
+    RVE_gen/*
+    RVEdoe.py
+
+[report]
+include_namespace_packages = True

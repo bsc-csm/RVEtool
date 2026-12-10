@@ -5,7 +5,7 @@
 
 General:
   JobName: RVE_0000
-  output_path: output
+  output_path: output/RVE_0000_2d_multi_load
   Machine: 'MareNostrum5'
   Cores: 112
   QoS: 'gp_debug'
@@ -29,7 +29,7 @@ Material:
     rhom: 7.8e-09
     Elastic:
       E: 272949.219
-      nu: 0.29 
+      nu: 0.29
     Thermal:
       alpha: 5.80000e-05
     Plasticity Harli:
@@ -37,15 +37,15 @@ Material:
       H: 0.0
       beta: 0.0
     Plasticity Melro:
-      nup: 0.3        
+      nup: 0.3
     Damage Melro:
       XT: 95.4
       XC: 127.0
       Gc: 0.09
     Plasticity Nguyen:
       order: 11
-      K: 1434.5     
-      G: 10001.909  
+      K: 1434.5
+      G: 10001.909
       alpha: 3.24
       vp: 0.27
       eta: 58300.0
@@ -104,20 +104,21 @@ Material:
     tauII: 31.2
 
 ###############################################################################
-# RVE generator preferences 
+# RVE generator preferences
 ###############################################################################
 
 RVE_gen:
   NPZfile: True
-    
+  NPZ_name: RVE_0000.npz
+
 ###############################################################################
-# RVE Mesher preferences 
+# RVE Mesher preferences
 ###############################################################################
 
 RVE_mesher:
   c: 0.001
   cohes: false
-  domain: 3D
+  domain: 2D
   gmsh2alya_path: gmsh2alya.pl
   gmshBinFile_path: gmsh
   h: 0.0002
@@ -128,13 +129,11 @@ RVE_mesher:
 ###############################################################################
 
 RVE_solver:
+  multiStep: true
   debug: True
   listloads:
   - '11'
   - '22'
-  - '33'
-  - '23'
-  - '13'
   - '12'
   nlgeom: True
   BCtype: 'Periodic'
@@ -142,5 +141,5 @@ RVE_solver:
     scheme: 'Implicit'
   matModel: 'Nguyen'        # Elastic, Harli, Melro or Nguyen
   eps: 1.0e-02
-  tf: 1.0
+  tf: 0.03
   tinc: 0.01
